@@ -31,3 +31,13 @@ python -m pytest -q tests/contracts/test_acceptance_policy.py -k 'a09_a12 or a10
 ```
 
 The tests specify the starting state, data, expected deliverable text and finding codes. They inspect the public SDK decision. User notices, tool invocations and model traffic were unobserved.
+
+## Combined regression run
+
+Tested `9377fb0b222e70dea044c3e302717fb7795e3653` on the local `fix/acceptance-integrated-candidate` branch. The full SDK suite reported **3,421 passed, three skipped and 23 expected failures**. The three skips are documented historical Stripe cases. The expected failures belong to the pending hook and version commands. The historical VS Code bridge comparison ran using guardtrellis-VScode commit `b9e0d2c2a44ac50023abf852241b8651b378f27a`. All **62 platform tests** passed, as did SDK Ruff checks, formatting and mypy.
+
+The immediately preceding full combined run failed the detector catalogue's exact-code check. The combined candidate now explicitly classifies the engine's scan-budget and overflow findings and retains exact coverage of emitted codes. The corresponding catalogue and engine checks passed on the revision above.
+
+Reproduce with the locked development, build and observability dependencies. Run `python -m pytest -q` in `sdk/` with `GT_REQUIRE_SPEC=1` and `GT_VSCODE_RUNTIME` set to the pinned bridge's `runtime/policy.py`. Run `python -m pytest -q tests/platform` at the repository root. The suite uses fabricated and local observations. Native packaged-hook timing, host enforcement, release-signing and store evidence remain outstanding.
+
+A final A14 rerun on the same combined revision also exited 0. It reproduced zero curated benign findings and 0.93 default blocking findings per 100,000 lines across 3,224,735 lines, with zero triaged false positives per 100,000 lines.
