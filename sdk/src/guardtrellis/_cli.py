@@ -18,6 +18,7 @@ MAX_CHARS = 100_000
 MAX_REPORT_BYTES = 128 * 1024
 _HELP = b"""Usage: guardtrellis check (--file PATH | --stdin)
                          --stage STAGE --policy POLICY [OPTIONS]
+       guardtrellis check --protocol 1     Editor JSON request and response over pipes
 
 Check one explicit UTF-8 source using local SDK scanners. No network or file rewriting.
   --stage input|output|retrieval|tool       Required text-scanning stage
@@ -291,7 +292,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     """Return a handled CLI status; both launchers use this entry boundary."""
     output = _Output()
     try:
-        config = _parse(sys.argv[1:] if argv is None else argv)
+        args = list(sys.argv[1:] if argv is None else argv)
+        if args in (["check", "--protocol", "1"], ["check", "--protocol=1"]):
+            from .protocol import serve
+
+            if sys.stdin.isatty() or sys.stdout.isatty():
+                raise _Failure("invalid_configuration")
+            return serve(_binary("stdin"), _binary("stdout"))
+        config = _parse(args)
         if isinstance(config, bytes):
             return output.emit(config, None, "stdout", 0)
         if config.output == "checked-text":

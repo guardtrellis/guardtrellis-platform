@@ -33,6 +33,19 @@ The editor protocol. Without `--protocol`, the 0.2.1 behaviour (one file or stdi
 a policy, text or JSON output) is unchanged. With `--protocol 1`, it reads one request and
 writes one response as defined in `protocol-v1.schema.json`.
 
+Editor v1 accepts 100,000 Unicode characters and 400,000 UTF-8 bytes, including the
+limits themselves. It reports up to 256 findings. Offsets count UTF-16 code units.
+On `text_limit_exceeded`, the editor should explain “Draft exceeds 100,000 characters
+or 400,000 UTF-8 bytes. Select a smaller passage and check it again.” On
+`finding_limit_exceeded` or `over_cap`, explain “More than 256 findings. Check a
+smaller selection.” A packet exceeding 3,000,000 bytes receives `packet_limit_exceeded`.
+For `coverage_partial_encoded`, explain that the encoded-content check was incomplete.
+For `connection_string_limit_exceeded`, `stripe_key_limit_exceeded` or
+`json_schema_work_limit`, identify the affected check and suggest a smaller selection.
+For `output_limit_exceeded`, explain that the checked draft exceeded the output limit.
+Clear any prior checked draft on these outcomes. Only a complete, accepted response
+supplies text for preview or copy.
+
 ## `guardtrellis install <host> [--scope user|project|managed] [--dry-run]`
 
 Writes the host's hook config so it calls this binary by its absolute path (desktop apps do

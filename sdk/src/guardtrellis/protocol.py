@@ -10,9 +10,10 @@ reproduces the line. Differences from that bridge, all deliberate:
   (``unknown_request_key_<name>``) instead of no output, so the arm can say what to update.
 - Finding codes are passed through when they fit the schema's pattern, instead of being
   replaced by ``runtime_error`` when the bridge did not list them.
-- Past 256 findings the response lists the first 255 and an ``over_cap`` marker.
+- Input limits return an error finding the editor can explain. Incomplete checks never
+  return draft text. Past 256 combined findings the response lists 255 and an ``over_cap`` marker.
 
-``serve`` is the whole command; WS1.3 wires it to the CLI. ``parse_response`` is the
+``serve`` handles the editor command. ``parse_response`` is the
 tolerant client side, for Python arms and conformance tests.
 """
 
@@ -25,7 +26,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import Any, BinaryIO, Literal, cast
 
-from .guard import OVER_CAP, Guard, Scanner
+from .guard import FINDING_LIMIT_EXCEEDED, OVER_CAP, Guard, Scanner
 from .json_check import JSONScanner
 from .models import Finding, Result, Stage
 from .scanners import InvisibleScanner, LiteralScanner, PIIScanner, SecretScanner
@@ -72,10 +73,29 @@ REQUIRED_KEYS = (
 )
 _CODE = re.compile(r"[a-z][a-z0-9_]{0,63}\Z")
 _ASTRAL = re.compile("[\U00010000-\U0010ffff]")
+_INCOMPLETE = {
+    OVER_CAP,
+    FINDING_LIMIT_EXCEEDED,
+    "coverage_partial_encoded",
+    "packet_limit_exceeded",
+    "text_limit_exceeded",
+    "output_limit_exceeded",
+    "connection_string_limit_exceeded",
+    "stripe_key_limit_exceeded",
+    "json_schema_work_limit",
+}
 
 
 class ProtocolError(ValueError):
     """A request or response that is not protocol v1. Carries no payload text."""
+
+
+class _LimitExceeded(ProtocolError):
+    """The editor can explain this limit using the static finding code."""
+
+    def __init__(self, code: str):
+        super().__init__(code)
+        self.code = code
 
 
 class UnknownRequestKeys(ProtocolError):
@@ -140,8 +160,10 @@ def _utf8_size(text: str) -> int:
 def _load(raw: bytes | str, limit: int) -> Any:
     if isinstance(raw, str):
         raw = raw.encode("utf-8", errors="strict")
-    if not isinstance(raw, bytes) or len(raw) > limit:
-        raise ProtocolError("Packet too large")
+    if not isinstance(raw, bytes):
+        raise ProtocolError("Expected bytes or text")
+    if len(raw) > limit:
+        raise _LimitExceeded("packet_limit_exceeded")
     try:
         return json.loads(
             raw.decode("utf-8", errors="strict"),
@@ -163,10 +185,10 @@ def parse_request(raw: bytes | str) -> Request:
     if not isinstance(value, dict) or not set(REQUIRED_KEYS) <= value.keys():
         raise ProtocolError("Request must be an object with every required key")
     text = value["text"]
-    if not isinstance(text, str) or len(text) > MAX_TEXT_CHARS:
+    if not isinstance(text, str):
         raise ProtocolError("Invalid text")
-    if _utf8_size(text) > MAX_TEXT_BYTES:
-        raise ProtocolError("Invalid text")
+    if len(text) > MAX_TEXT_CHARS or _utf8_size(text) > MAX_TEXT_BYTES:
+        raise _LimitExceeded("text_limit_exceeded")
     stage = value["stage"]
     if not isinstance(stage, str) or stage not in {item.value for item in Stage}:
         raise ProtocolError("Invalid stage")
@@ -299,6 +321,9 @@ def _response(request: Request, result: Result) -> dict[str, Any]:
         "findings": listed,
     }
     if result.accepted:
+        if any(item.code in _INCOMPLETE for item in findings):
+            response["action"] = "error"
+            return response
         checked = result.require_text()
         if len(checked) > MAX_TEXT_CHARS or _utf8_size(checked) > MAX_TEXT_BYTES:
             return _failure("output_limit_exceeded")
@@ -325,10 +350,12 @@ def encode(response: Mapping[str, Any]) -> bytes:
 
 
 def handle(raw: bytes | str) -> bytes:
-    """Answer one request. Raises ProtocolError for a malformed request (no output); a
-    request with unknown keys gets an error response that names them."""
+    """Answer one request. Size limits and unknown keys get an error response.
+    Other malformed requests raise ProtocolError."""
     try:
         request = parse_request(raw)
+    except _LimitExceeded as limit:
+        return encode(_failure(limit.code))
     except UnknownRequestKeys as unknown:
         return encode(_failure(*unknown.codes))
     serialized = encode(check(request))
@@ -397,8 +424,13 @@ def parse_response(raw: bytes | str) -> Response:
             raise ProtocolError("Invalid finding span")
         parsed.append(ResponseFinding(code, start, end))
     text = value.get("text")
-    if text is not None and not isinstance(text, str):
+    if "text" in value and not isinstance(text, str):
         raise ProtocolError("Invalid text")
     if (text is None) == (action in ("allow", "warn", "redact")):
         raise ProtocolError("Text must accompany exactly the accepted actions")
+    if text is not None:
+        if len(text) > MAX_TEXT_CHARS or _utf8_size(text) > MAX_TEXT_BYTES:
+            raise ProtocolError("Checked text exceeds the editor limit")
+        if any(item.code in _INCOMPLETE for item in parsed):
+            raise ProtocolError("An incomplete check cannot supply a draft")
     return Response(PROTOCOL_VERSION, sdk_version, action, tuple(parsed), text)

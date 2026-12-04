@@ -20,7 +20,7 @@
         "text": {
           "type": "string",
           "maxLength": 100000,
-          "description": "The draft to check. Limit 100,000 characters and 400,000 UTF-8 bytes; WS1.2 lifts this with chunked scanning."
+          "description": "Editor v1 accepts up to 100,000 Unicode characters and 400,000 UTF-8 bytes. Longer text receives text_limit_exceeded and no checked draft. The hook engine has a separate input budget."
         },
         "stage": {
           "enum": [
@@ -98,6 +98,20 @@
         }
       }
     },
+    "incompleteFindingCode": {
+      "description": "These limits leave the draft unavailable for preview or copy.",
+      "enum": [
+        "over_cap",
+        "finding_limit_exceeded",
+        "coverage_partial_encoded",
+        "packet_limit_exceeded",
+        "text_limit_exceeded",
+        "output_limit_exceeded",
+        "connection_string_limit_exceeded",
+        "stripe_key_limit_exceeded",
+        "json_schema_work_limit"
+      ]
+    },
     "response": {
       "type": "object",
       "additionalProperties": false,
@@ -107,6 +121,18 @@
         "action",
         "findings"
       ],
+      "if": { "properties": { "action": { "enum": ["allow", "warn", "redact"] } } },
+      "then": {
+        "required": ["text"],
+        "properties": {
+          "findings": {
+            "items": {
+              "properties": { "code": { "not": { "$ref": "#/$defs/incompleteFindingCode" } } }
+            }
+          }
+        }
+      },
+      "else": { "not": { "required": ["text"] } },
       "properties": {
         "version": {
           "const": 1
@@ -133,7 +159,8 @@
         },
         "text": {
           "type": "string",
-          "description": "The checked or masked text, present when the result is accepted."
+          "maxLength": 100000,
+          "description": "Checked or masked text for a completed, accepted check. An incomplete check, including more than 256 findings, withholds this field."
         }
       }
     }

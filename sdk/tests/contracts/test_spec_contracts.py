@@ -230,7 +230,8 @@ def test_vscode_runtime_packets_match_protocol_v1():
         "text": "hello",
     }
     unknown_code = {
-        **response,
+        "version": 1,
+        "sdkVersion": "0.2.1",
         "action": "block",
         "findings": [{"code": "secret_new_vendor_2027", "start": 0, "end": 5}],
     }

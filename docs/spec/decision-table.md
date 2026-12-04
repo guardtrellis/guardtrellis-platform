@@ -49,7 +49,9 @@ builds replacements per tool and keeps a golden for each built-in tool's shape.
 - **agent-default.** Block secrets going out; redact them coming back; warn on weaker
   evidence; leave PII alone except to warn on prompts.
 - **secrets.** Secrets only; PII and invisible characters are ignored.
-- **privacy.** agent-default plus PII: blocked going out, redacted coming back.
+- **privacy.** Block outgoing PII, including prompts on Claude Code, Codex and Cursor.
+  Redact PII in tool results when the event supports replacement. Copilot's prompt event
+  can only log the finding and the submitted prompt still proceeds.
 - **audit.** Never blocks; everything is a warning. For trying GuardTrellis out.
 
 The library's `legacy-0.2` profile (the 0.2.1 detectors, kept so historical evaluations stay
