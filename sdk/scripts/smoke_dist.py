@@ -55,6 +55,7 @@ import guardtrellis
 from importlib.util import find_spec
 from importlib.metadata import distributions
 from guardtrellis import Action, Guard, JSONScanner, PIIScanner, SecretScanner, Stage, ToolGuard
+from guardtrellis.engine import decide
 
 assert 'site-packages' in str(Path(guardtrellis.__file__).resolve())
 assert Path(guardtrellis.__file__).with_name('py.typed').is_file()
@@ -62,6 +63,10 @@ assert find_spec('fastapi') is None and find_spec('langgraph') is None
 assert find_spec('openai') is None
 assert find_spec('httpx') is None and find_spec('httpx2') is None
 assert 'google-genai' not in {package.metadata['Name'] for package in distributions()}
+prompt = dict(policy='privacy', host='claude-code', event='UserPromptSubmit')
+assert decide('Opening hours?', **prompt).text == 'Opening hours?'
+protected = decide('Contact reviewer@example.org', **prompt)
+assert protected.action == 'block' and protected.text is None
 assert Guard(input_scanners=[PIIScanner()]).scan('a@example.org').text == '[PII]'
 invalid = Guard(output_scanners=[JSONScanner()]).scan('{invalid}', stage=Stage.OUTPUT)
 assert invalid.action == Action.BLOCK
@@ -104,6 +109,33 @@ def smoke_cli(python: Path, work: Path) -> None:
             [*command, "--version"], capture_output=True, cwd=work, timeout=15, check=True
         )
         assert version.stdout.startswith(b"guardtrellis ") and not version.stderr
+        for text, expected_action in (("Opening hours?", "allow"), ("x" * 100_001, "error")):
+            request = {
+                "text": text,
+                "stage": "input",
+                "profile": "secrets",
+                "formattedPhones": False,
+                "connectionStrings": False,
+                "stripeKeys": False,
+                "literals": [],
+            }
+            checked = subprocess.run(
+                [*command, "check", "--protocol", "1"],
+                input=json.dumps(request).encode(),
+                capture_output=True,
+                cwd=work,
+                timeout=15,
+                check=True,
+            )
+            response = json.loads(checked.stdout)
+            assert not checked.stderr and response["action"] == expected_action
+            if expected_action == "allow":
+                assert response["text"] == text and response["findings"] == []
+            else:
+                assert "text" not in response
+                assert response["findings"] == [
+                    {"code": "text_limit_exceeded", "start": 0, "end": 0}
+                ]
         for selection in (["--stdin"], ["--file", str(source)]):
             checked = subprocess.run(
                 [
