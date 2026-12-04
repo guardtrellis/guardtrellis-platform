@@ -122,6 +122,7 @@ More findings than the reporting cap.
 | Code | Class | Where | What it matches |
 | --- | --- | --- | --- |
 | `finding_limit_exceeded` | over_cap | any scanner | More than 256 findings in one scanner result |
+| `over_cap` | over_cap | capped scanner, engine or editor report | The report reached its finding limit and represents additional findings with a marker |
 
 ## scan_error
 
@@ -141,6 +142,7 @@ The SDK could not scan or the input was refused. Every blocking policy fails clo
 | `json_schema_mismatch` | scan_error | `JSONScanner` | Fails the configured schema |
 | `json_schema_work_limit` | scan_error | `JSONScanner` | Schema validation exceeded its work budget |
 | `json_too_deep` | scan_error | `JSONScanner` | Nesting beyond `max_depth` |
+| `scan_budget_exceeded` | scan_error | engine | Input or its normalised view exceeded the engine scan budget |
 | `scanner_error` | scan_error | any scanner | A scanner raised or returned an invalid result |
 | `scanner_timeout` | scan_error | `Guard` (async) | A scanner exceeded its time budget |
 | `stripe_key_limit_exceeded` | scan_error | `stripe_keys` | Input over 100,000 characters or over 256 candidates |

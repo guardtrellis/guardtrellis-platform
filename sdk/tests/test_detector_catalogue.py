@@ -24,6 +24,8 @@ from guardtrellis import (
     _pii_checksums,
     _secret_formats,
     _stripe_keys,
+    engine,
+    guard,
 )
 from guardtrellis.detectors import (
     CLASS_BY_CODE,
@@ -41,11 +43,22 @@ SPEC = ROOT.parent / "docs" / "spec" / "decision-table.json"
 CATALOGUE_DOC = ROOT / "docs" / "detector_catalogue.md"
 # Where each emitter takes its code.
 CODE_ARGUMENT = {"Finding": 0, "_JSONProblem": 0, "_error": 1, "fail": 2}
+# Named emission sites contribute their runtime constants to the exact set below.
+CONSTANT_SITES = {
+    ("_secret_formats.py", "COVERAGE_PARTIAL_ENCODED"): _secret_formats.COVERAGE_PARTIAL_ENCODED,
+    ("engine.py", "OVER_CAP"): guard.OVER_CAP,
+    ("engine.py", "SCANNER_ERROR"): engine.SCANNER_ERROR,
+    ("engine.py", "SCAN_BUDGET_EXCEEDED"): engine.SCAN_BUDGET_EXCEEDED,
+    ("protocol.py", "OVER_CAP"): guard.OVER_CAP,
+    ("scanners.py", "FINDING_LIMIT_EXCEEDED"): guard.FINDING_LIMIT_EXCEEDED,
+    ("scanners.py", "OVER_CAP"): guard.OVER_CAP,
+}
 # Calls that pass a code computed elsewhere, and where those codes come from.
 DYNAMIC_SITES = {
     ("_connection_strings.py", "code"),  # _CODES values (URI_CODES)
     ("_stripe_keys.py", "_CODES[match.group()]"),  # STRIPE_CODES
-    ("_secret_formats.py", "COVERAGE_PARTIAL_ENCODED"),
+    ("engine.py", "item.code"),  # _take forwards findings accepted by _known_code
+    ("engine.py", "code"),  # _dedupe merges spans by the accepted finding's original code
     ("json_check.py", "str(problem)"),  # _JSONProblem literals
     ("guard.py", "code"),  # _error and fail literals at their call sites
     ("scanners.py", "finding.code"),  # view findings mapped back, codes unchanged
@@ -93,12 +106,12 @@ def _every_emittable_code() -> set[str]:
     literals, templates, dynamic = _emitted()
     expansions = _expansions()
     assert templates == set(expansions), "a new f-string code family needs an expansion here"
-    assert dynamic == DYNAMIC_SITES, "a new computed code needs a source in DYNAMIC_SITES"
+    assert dynamic == DYNAMIC_SITES | CONSTANT_SITES.keys(), "a computed code needs a source"
     codes = set(literals)
     for family in expansions.values():
         codes |= family
     codes |= set(_connection_strings._CODES.values()) | set(_stripe_keys._CODES.values())
-    codes.add(_secret_formats.COVERAGE_PARTIAL_ENCODED)
+    codes.update(CONSTANT_SITES.values())
     return codes
 
 
@@ -147,6 +160,8 @@ def test_catalogue_is_read_only():
         ("invisible_control", "invisible"),
         ("coverage_partial_encoded", "coverage_partial"),
         ("finding_limit_exceeded", "over_cap"),
+        ("over_cap", "over_cap"),
+        ("scan_budget_exceeded", "scan_error"),
         ("scanner_error", "scan_error"),
         ("json_invalid", "scan_error"),
     ],

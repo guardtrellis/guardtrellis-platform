@@ -47,6 +47,7 @@ _ENCODED_WEAK_NAMES = tuple(secrets.WEAK)
 SCAN_ERROR_CODES: Final = (
     "invalid_text_type",
     "text_limit_exceeded",
+    "scan_budget_exceeded",
     "scanner_error",
     "scanner_timeout",
     "callback_error",
@@ -89,7 +90,7 @@ def _build() -> dict[str, str]:
     add((f"pii_{name}" for name in pii.PATTERNS), "pii")
     add(("invisible_control",), "invisible")
     add(("coverage_partial_encoded",), "coverage_partial")
-    add(("finding_limit_exceeded",), "over_cap")
+    add(("finding_limit_exceeded", "over_cap"), "over_cap")
     add(SCAN_ERROR_CODES, "scan_error")
     return table
 
