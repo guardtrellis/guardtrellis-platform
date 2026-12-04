@@ -78,3 +78,21 @@ From `sdk/`, run `python -m pytest -q tests/contracts/test_acceptance_policy.py 
 - `test_d03_d12_release_requires_each_install_under_five_minutes[None-False-linux]`
 - `test_d03_d12_release_requires_each_install_under_five_minutes[None-False-macos]`
 - `test_d03_d12_release_requires_each_install_under_five_minutes[None-False-windows]`
+
+### A04 installed Python distributions
+
+Both artifacts were built from a clean checkout of `1f92f1e904980ee85c20b66cd580abd76ac020b6` on macOS 27.0.1 arm64 with CPython 3.12.0. The offline install smoke exited 0 for both. An earlier archive-only attempt stopped at the provenance check because it lacked Git metadata.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| guardtrellis-0.2.1-py3-none-any.whl | `6b29c0fccb130536cdf976f73f24fe98be2ef42ade1b33a559b918bbf10b44c3` |
+| guardtrellis-0.2.1.tar.gz | `59d1d545d7c0863d629bcf72db505059e908495dc4518e16c945d8ea48f99a00` |
+
+With the locked build requirements installed, run from `sdk/`:
+
+```sh
+uv build --offline --no-build-isolation --python .venv/bin/python --out-dir /tmp/gt-acceptance-dist
+UV_OFFLINE=1 .venv/bin/python scripts/smoke_dist.py --dist-dir /tmp/gt-acceptance-dist
+```
+
+The [smoke assertions](../../../sdk/scripts/smoke_dist.py) check explicit editor protocol selection via console and module launchers, the deliverable harmless draft, withholding past the limit, and the installed engine's privacy prompt decision. Tool and model traffic were unobserved.

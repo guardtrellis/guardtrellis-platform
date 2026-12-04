@@ -15,3 +15,19 @@ From `sdk/`, run `python evaluation/readiness_v2/run.py --report /tmp/gt-readine
 | All optional detectors, blocking findings per 100,000 lines | 3.566 | Informational, outside the default gate |
 
 The separate [application-repository slice](https://github.com/guardtrellis/guardtrellis-platform/issues/20) and the [dense benign URI case](https://github.com/guardtrellis/guardtrellis-platform/issues/19) remain open requirements.
+
+## A10 surrounding text
+
+The initial locally combined revision `d3635a66862d8b345ce7b843eed72ae87dee78b5` failed the existing fixed-seed engine property. A complete marked span at a chunk boundary consumed benign trailing text. The acceptance branch adds public-entry regressions for complete and incomplete envelopes, long and short bodies, and mixed delimiters.
+
+## A09 and A12 together
+
+On the candidate before the scanner correction, `be7b18725cef9db807bb9d36ae843b3ab99860e8`, the 255-finding control passed. At 256 and 257 findings the SDK omitted the partial-coverage notice. On `dee973fa2ff4edbc159fd2fc6c973036bbb322db` all three variants and all five A10 tests passed (eight passed, 19 deselected). The detector/engine candidate includes the scanner-side fix. The standalone engine branch skips the three cases when the new detection module is absent.
+
+Run from the integrated checkout's `sdk/` directory:
+
+```sh
+python -m pytest -q tests/contracts/test_acceptance_policy.py -k 'a09_a12 or a10'
+```
+
+The tests specify the starting state, data, expected deliverable text and finding codes. They inspect the public SDK decision. User notices, tool invocations and model traffic were unobserved.
