@@ -107,8 +107,9 @@ def test_a12_findings_at_the_cap_across_sdk_entry_points(count):
 def test_a09_a12_partial_coverage_remains_visible_in_a_capped_report(count):
     if importlib.util.find_spec("guardtrellis._secret_formats") is None:
         pytest.skip("Requires WS1.1 detectors")
-    from guardtrellis import _secret_formats as formats
     from tests.test_detection_review_fixes import _decoys, _token
+
+    from guardtrellis import _secret_formats as formats
 
     markers = [_token(seed) for seed in range(count)]
     partial = _decoys(formats.MAX_ENCODED_CANDIDATES + 1)
