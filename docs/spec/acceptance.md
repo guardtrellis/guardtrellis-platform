@@ -2,6 +2,24 @@
 
 Use these 62 cases to decide what an SDK caller, editor user, agent-host user, administrator or release owner can rely on. The tables define expected outcomes. Results belong in the [per-variant results ledger](../../tests/acceptance/results.csv). A gate reviewer can trace the 32 plan findings and 18 prototype defects through the [findings crosswalk](../acceptance-traceability.md).
 
+## Run after each change
+
+Run this command from the repository root after editing the code.
+
+```sh
+python3 scripts/acceptance.py
+```
+
+The command uses uv to prepare the locked Python 3.12 SDK environment, then runs the SDK and platform suites, the pinned detection corpus, a wheel and source distribution build, and fresh install checks. The first run needs access to any uncached dependencies and corpus downloads. On Windows, use `py -3 scripts/acceptance.py` if your Python launcher is named `py`.
+
+Open `acceptance-reports/latest.md` or the dated `report.md` path printed in the terminal. Each run has its own directory with the command logs, available JUnit XML and corpus evidence.
+
+- **Local checks** shows Passed, Failed, Incomplete or No local check for each case. A skipped variant or expected failure leaves its mapped case incomplete. Use the case link to see its acceptance criteria.
+- **Evidence still needed** identifies the next action. Entries marked **Actual app** specify the installed journey to exercise. Other entries describe remaining local, clean-machine, CI, release or reviewer work. For example, B03 requires checking the result Claude Code actually sends to the model for each tool.
+- **Recorded app trials** shows qualifying installed observations less than 30 days old for matching source. After a trial, append a row per variant to the [results ledger](../../tests/acceptance/results.csv), retain the evidence, and rerun the command. Each row applies only to its own environment and variant.
+
+Exit code `0` means all required local commands completed successfully and the report found no mapping or evidence errors or qualifying failed app trials. Pending app trials, operational checks and expected pytest failures can still appear in that report. Exit code `1` flags a failed or incomplete run. The **Commands** section links to the logs for diagnosis.
+
 ## Run and review a case
 
 1. Choose a case ID, a named variant and an entry point. Record the workstream or finding, actor, starting state, action, expected message, expected tool invocations and expected downstream content. For each run record the integrated commit, artifact version, host/version, OS, policy, date, actual observations, result and evidence link. Use a separate result for each named tool, event, policy, threshold boundary, OS or channel tested. Record which dimensions do not apply.

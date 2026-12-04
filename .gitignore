@@ -10,3 +10,4 @@ build/
 .DS_Store
 gates/evidence/*.json
 !gates/evidence/.gitkeep
+/acceptance-reports/
