@@ -28,6 +28,14 @@ Publish support by host, event, version and OS. A passing disclosure case for an
 - Contracts and engine reviews start with [A03](#a03), [A12](#a12), [A13](#a13), [B03](#b03) and [B04](#b04). Privacy prompts with supported personal data block on prompt-blocking hosts. An incomplete editor v1 check withholds the checked draft and explains the limit. Claude successful and failed tool results have different delivery expectations. [Contracts PR](https://github.com/guardtrellis/guardtrellis-platform/pull/14) · [Engine PR](https://github.com/guardtrellis/guardtrellis-platform/pull/17)
 - On the first **integrated** detector and engine build, prioritise A03, A09–A14 and A21. The detection and engine PRs started on different bases and both touch scanner behavior. Retain artifact-specific results and tag any pre-integration observations as such. [Detection PR](https://github.com/guardtrellis/guardtrellis-platform/pull/15) · [Engine PR](https://github.com/guardtrellis/guardtrellis-platform/pull/17) · [Wave 1 gate](https://github.com/guardtrellis/guardtrellis-platform/issues/12)
 
+To run the implemented starting cases from `sdk/` after installing the locked development dependencies:
+
+```sh
+python -m pytest -q tests/contracts/test_acceptance_policy.py tests/contracts/test_acceptance_editor.py tests/contracts/test_acceptance_claude_results.py
+```
+
+These tests exercise the SDK decisions and editor process boundary. B03 and B04 still require an installed Claude Code trial for each claimed tool shape. The combined detector/engine run and its before/after regression results are in the [integration evidence](../../tests/acceptance/runs/2026-12-04-integration.md).
+
 ## Wave 1 — SDK, contracts, installation and operations
 
 | Case and workstream | Starting state and action | Expected outcome and evidence |
