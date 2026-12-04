@@ -14,6 +14,9 @@ The repo is private while it is built in four waves, and goes public in Wave 4.
 | `gates/` | Thresholds and baseline every gate checks | Wave 1 |
 | `scripts/` | Readiness score, protected-path and version checks | Wave 1 |
 
+Use the [user acceptance catalogue](docs/spec/acceptance.md) to find each workstream's
+user journeys, expected outcomes and evidence requirements.
+
 Start with [docs/runbook.md](docs/runbook.md) for how work flows, and
 [docs/provenance.md](docs/provenance.md) for where each part came from.
 
