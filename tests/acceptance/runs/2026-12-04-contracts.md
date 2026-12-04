@@ -1,10 +1,10 @@
 # Local acceptance run, 4 December 2026
 
-Tested source commit [e3247978](https://github.com/guardtrellis/guardtrellis-platform/blob/e3247978c1f8945aff95a0be4d22af9c33a09ad9) in the stack based on engine PR #17, before integrating detection PR #15. Environment: macOS 27.0.1 arm64, CPython 3.12.0, SDK source version 0.2.1. The installed-host, clipboard, model recorder and signed release channels were unobserved. The evidence below covers SDK/CLI contracts and synthetic gate inputs.
+Tested source commit `e3247978c1f8945aff95a0be4d22af9c33a09ad9` in the stack based on engine PR #17, before integrating detection PR #15. Environment: macOS 27.0.1 arm64, CPython 3.12.0, SDK source version 0.2.1. The installed-host, clipboard, model recorder and signed release channels were unobserved. The evidence below covers SDK/CLI contracts and synthetic gate inputs.
 
-From `sdk/`, run `python -m pytest -q tests/contracts/test_acceptance_policy.py tests/contracts/test_acceptance_editor.py tests/contracts/test_acceptance_claude_results.py`. From the repository root, run `python -m pytest -q tests/platform/test_scripts.py -k 'test_c07 or test_d03'`. The two reports contained 47 and 16 passing test items, respectively, with no failed or skipped selected items. Each node below passed. The linked test at the measured revision specifies its input, control and expected outcome. Some test items exercise multiple entry points, which have separate ledger rows.
+From `sdk/`, run `python -m pytest -q tests/contracts/test_acceptance_policy.py tests/contracts/test_acceptance_editor.py tests/contracts/test_acceptance_claude_results.py`. From the repository root, run `python -m pytest -q tests/platform/test_scripts.py -k 'test_c07 or test_d03'`. The two reports contained 47 and 16 passing test items, respectively, with no failed or skipped selected items. Each node below passed. The linked test specifies its input, control and expected outcome. Use `git show e3247978:<path>` for the exact measured revision. Some test items exercise multiple entry points, which have separate ledger rows.
 
-### [sdk/tests/contracts/test_acceptance_policy.py](https://github.com/guardtrellis/guardtrellis-platform/blob/e3247978c1f8945aff95a0be4d22af9c33a09ad9/sdk/tests/contracts/test_acceptance_policy.py)
+### [sdk/tests/contracts/test_acceptance_policy.py](../../../sdk/tests/contracts/test_acceptance_policy.py)
 
 - `test_a03_email_prompt_delivery[privacy-block-claude-code-UserPromptSubmit-warn-block]`
 - `test_a03_email_prompt_delivery[privacy-block-codex-UserPromptSubmit-warn-block]`
@@ -26,7 +26,7 @@ From `sdk/`, run `python -m pytest -q tests/contracts/test_acceptance_policy.py 
 - `test_a12_findings_at_the_cap_across_sdk_entry_points[256]`
 - `test_a12_findings_at_the_cap_across_sdk_entry_points[257]`
 
-### [sdk/tests/contracts/test_acceptance_editor.py](https://github.com/guardtrellis/guardtrellis-platform/blob/e3247978c1f8945aff95a0be4d22af9c33a09ad9/sdk/tests/contracts/test_acceptance_editor.py)
+### [sdk/tests/contracts/test_acceptance_editor.py](../../../sdk/tests/contracts/test_acceptance_editor.py)
 
 - `test_a12_finding_limit_withholds_only_the_overflowing_draft[255]`
 - `test_a12_finding_limit_withholds_only_the_overflowing_draft[256]`
@@ -55,12 +55,12 @@ From `sdk/`, run `python -m pytest -q tests/contracts/test_acceptance_policy.py 
 - `test_b16_schema_and_reader_agree_on_invalid_draft_fields[empty]`
 - `test_b16_schema_and_reader_agree_on_invalid_draft_fields[oversize]`
 
-### [sdk/tests/contracts/test_acceptance_claude_results.py](https://github.com/guardtrellis/guardtrellis-platform/blob/e3247978c1f8945aff95a0be4d22af9c33a09ad9/sdk/tests/contracts/test_acceptance_claude_results.py)
+### [sdk/tests/contracts/test_acceptance_claude_results.py](../../../sdk/tests/contracts/test_acceptance_claude_results.py)
 
 - `test_b03_successful_tool_output_masks_every_marker_and_preserves_context`
 - `test_b04_failed_tool_error_warns_and_preserves_original_error`
 
-### [tests/platform/test_scripts.py](https://github.com/guardtrellis/guardtrellis-platform/blob/e3247978c1f8945aff95a0be4d22af9c33a09ad9/tests/platform/test_scripts.py)
+### [tests/platform/test_scripts.py](../../../tests/platform/test_scripts.py)
 
 - `test_c07_verified_host_evidence_expires_on_day_30[29-True]`
 - `test_c07_verified_host_evidence_expires_on_day_30[30-False]`

@@ -79,8 +79,8 @@ __all__ = [
 
 CHUNK_CHARS = 100_000
 # Matches shorter than this are always seen whole, with context, by some window. Set it
-# to at least the longest match a detector makes plus one; issue #5 requires 16,400.
-OVERLAP_CHARS = 16_400
+# to at least the catalogue's maximum match (16,384 body + 128 envelope) plus one.
+OVERLAP_CHARS = 16_384 + 128 + 1
 # The most characters one call scans, of the text and of its view. Past it the input fails
 # closed (scan_budget_exceeded, class scan_error): blocked, or degraded where a host cannot
 # block, never allowed.
@@ -434,7 +434,7 @@ def default_detectors() -> tuple[Detector, ...]:
     secrets, pii = _family("secret_"), _family("pii_")
     invisible = frozenset({_catalogue()[1]("invisible_control")})
     # The URI and Stripe passes run apart, in the smallest windows the overlap allows, so
-    # their 256-candidate budgets cover 32,800 characters each rather than 100,000.
+    # their 256-candidate budgets apply per smaller window rather than per 100,000 chars.
     budgeted = 2 * OVERLAP_CHARS
     return (
         Detector("secrets", secrets, lambda: SecretScanner(action=Action.BLOCK)),
@@ -483,20 +483,60 @@ _KEY_HEADER = re.compile(r"-----BEGIN ([A-Z0-9][A-Z0-9 ]{0,62})-----")
 class _KeyBlocks:
     """Measures each private-key block on a whole view, with one search per footer label."""
 
-    def __init__(self, view: str):
+    def __init__(self, view: str, normalized: NormalizedText | None = None):
         self.view = view
         self.known: dict[str, tuple[int, int]] = {}
+        self.normalized = normalized
+        self.folded_blocks = _KeyBlocks(normalized.text) if normalized is not None else None
 
-    def end(self, start: int, fallback: int) -> int:
-        header = _KEY_HEADER.match(self.view, start)
+    def _next(self, marker: str, after: int) -> int:
+        searched, found = self.known.get(marker, (-1, -1))
+        if not (0 <= searched <= after and (found < 0 or after <= found)):
+            searched, found = after, self.view.find(marker, after)
+            self.known[marker] = (searched, found)
+        return found
+
+    def _footer(self, header: re.Match[str]) -> int | None:
+        marker = f"-----END {header.group(1)}-----"
+        found = self._next(marker, header.end())
+        return None if found < 0 else found + len(marker)
+
+    def _folded_end(self, start: int, raw_end: int | None) -> int | None:
+        normalized = self.normalized
+        blocks = self.folded_blocks
+        if normalized is None or blocks is None:
+            return None
+        index = _view_index(normalized, start)
+        if index >= len(normalized.text) or normalized.position(index) != start:
+            return None
+        header = _KEY_HEADER.match(normalized.text, index)
         if header is None:
-            return fallback
-        footer = f"-----END {header.group(1)}-----"
-        searched, found = self.known.get(footer, (-1, -1))
-        if not (0 <= searched <= header.end() and (found < 0 or header.end() <= found)):
-            searched, found = header.end(), self.view.find(footer, header.end())
-            self.known[footer] = (searched, found)
-        return len(self.view) if found < 0 else found + len(footer)
+            return None
+        stop = blocks._footer(header)
+        if stop is None:
+            return None
+        end = normalized.position(stop - 1) + 1
+        if raw_end is None:
+            return end
+        if end < raw_end:
+            # A raw-only search can take the next envelope's footer. Keep the wider
+            # mask unless that envelope's own header confirms the boundary.
+            following = blocks._next(header.group(), stop)
+            if following >= 0 and normalized.position(following) < raw_end:
+                return end
+        return None
+
+    def end(self, start: int, reported_end: int, window_end: int) -> int:
+        header = _KEY_HEADER.match(self.view, start)
+        raw_end = self._footer(header) if header else None
+        folded_end = self._folded_end(start, raw_end)
+        if folded_end is not None:
+            return folded_end
+        if raw_end is not None:
+            return raw_end
+        if header is not None or reported_end == window_end:
+            return len(self.view)
+        return reported_end
 
 
 def _windows(size: int, chunk: int, overlap: int) -> list[tuple[int, int, int | None]]:
@@ -552,10 +592,11 @@ def _scan_view(
     found: Found,
     cut: bool,
     text_end: int,
+    normalized: NormalizedText | None = None,
 ) -> None:
     """Scan one view. ``cut`` says the view stops before the text does (the scan budget),
     so its end is an edge like a window's; ``text_end`` is the original text's length."""
-    blocks = _KeyBlocks(view)
+    blocks = _KeyBlocks(view, normalized)
     sizes: dict[int, list[tuple[Detector, Scanner]]] = {}
     for detector, scanner in detectors:
         size = min(chunk, detector.window_chars or chunk)
@@ -626,7 +667,7 @@ def _take(
             continue  # no character before it here; an earlier window shows one
         through_end = False
         if item.code in _KEY_BLOCK_CODES:
-            end = blocks.end(start, edge if end == window_end else end)
+            end = blocks.end(start, end, window_end)
             through_end = cut and end == edge
         elif end == window_end and (window_end < edge or cut):
             if next_start is not None and start > next_start:
@@ -730,6 +771,7 @@ def _find(
         found=found,
         cut=cut,
         text_end=len(text),
+        normalized=view,
     )
     if view is not None and view.text:
         _scan_view(

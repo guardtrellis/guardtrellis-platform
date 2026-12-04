@@ -1,5 +1,7 @@
 """Independent product expectations for SDK policy decisions and deliverable text."""
 
+import importlib.util
+
 import pytest
 
 from guardtrellis import Guard, PIIScanner
@@ -36,6 +38,41 @@ def test_a03_email_prompt_delivery(host, event, warning_action, privacy_action, 
     assert address not in repr(result.diagnostics())
 
 
+@pytest.mark.parametrize("sample", ["0\n" * 7, "0" * 16_382 + "\n"], ids=["short", "full-envelope"])
+@pytest.mark.parametrize("complete", [True, False], ids=["complete", "incomplete"])
+def test_a10_chunked_result_preserves_the_text_after_a_complete_key(complete, sample):
+    # A fabricated fixture whose header is in the first 100k window and footer in the next.
+    prefix = " " * 99_959
+    delimiter = "－" * 5
+    body = f"{delimiter}BEGIN PRIVATE KEY{delimiter}\n{sample}"
+    footer = f"{delimiter}END PRIVATE KEY{delimiter}" if complete else ""
+    suffix = " Done." if complete else ""
+    text = prefix + body + footer + suffix
+    result = decide(text, host="claude-code", event="PostToolUse", policy="privacy")
+    assert result.action == "redact"
+    assert result.text == prefix + "[SECRET]" + suffix
+    assert [(f.code, f.start, f.end) for f in result.findings] == [
+        ("secret_private_key", len(prefix), len(prefix + body + footer))
+    ]
+
+
+def test_a10_mixed_footer_spelling_preserves_each_completed_envelope():
+    header = "-----BEGIN PRIVATE KEY-----\n"
+    footer = "-----END PRIVATE KEY-----"
+    mixed = header + "0\n" + footer.replace("-", "－")
+    ordinary = header + "1\n" + footer
+    for text, expected in [
+        (mixed, "[SECRET]"),
+        (mixed + " Done.", "[SECRET] Done."),
+        (mixed + " Done. " + ordinary, "[SECRET] Done. [SECRET]"),
+        # No second header confirms two separate blocks. Retain the wider mask.
+        (mixed + "\n1\n" + footer + " Done.", "[SECRET] Done."),
+    ]:
+        result = decide(text, host="claude-code", event="PostToolUse", policy="privacy")
+        assert result.action == "redact"
+        assert result.text == expected
+
+
 @pytest.mark.parametrize("count", [255, 256, 257])
 def test_a12_findings_at_the_cap_across_sdk_entry_points(count):
     addresses = [f"reader{index}@example.org" for index in range(count)]
@@ -64,3 +101,24 @@ def test_a12_findings_at_the_cap_across_sdk_entry_points(count):
         assert incoming.text == "[PII]"
         assert legacy.action == "error" and legacy.text is None
         assert [finding.code for finding in legacy.findings] == ["finding_limit_exceeded"]
+
+
+@pytest.mark.parametrize("count", [255, 256, 257])
+def test_a09_a12_partial_coverage_remains_visible_in_a_capped_report(count):
+    if importlib.util.find_spec("guardtrellis._secret_formats") is None:
+        pytest.skip("Requires WS1.1 detectors")
+    from guardtrellis import _secret_formats as formats
+    from tests.test_detection_review_fixes import _decoys, _token
+
+    markers = [_token(seed) for seed in range(count)]
+    partial = _decoys(formats.MAX_ENCODED_CANDIDATES + 1)
+    text = "\n".join([*markers, partial])
+    result = decide(text, host="claude-code", event="PostToolUse", policy="privacy")
+
+    # A position-free partial-coverage note occupies one of the 256 report slots.
+    expected = {"coverage_partial_encoded": 1, "secret_github_classic": 255}
+    if count > 255:
+        expected["over_cap"] = 1
+    assert result.counts() == expected
+    assert result.action == "redact" and result.text is not None
+    assert all(marker not in result.text for marker in markers)
