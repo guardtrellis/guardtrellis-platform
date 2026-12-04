@@ -79,7 +79,14 @@ def _with_notes(check: Check, notes: Sequence[Finding]) -> Check:
     if check.action == Action.ALLOW:
         return Check(Action.WARN, tuple(notes))
     if len(check.findings) + len(notes) > MAX_FINDINGS:
-        return Check(Action.ERROR, (Finding("finding_limit_exceeded"),))
+        if not capped_findings_enabled():
+            return Check(Action.ERROR, (Finding(FINDING_LIMIT_EXCEEDED),))
+        # Reserve slots for coverage notes. A capped redaction cannot safely apply edits
+        # for only its listed spans; the engine uses the marker to mask the whole window.
+        kept_notes = tuple(notes[:MAX_FINDINGS])
+        kept_findings = check.findings[: MAX_FINDINGS - len(kept_notes)]
+        action = Action.WARN if check.action == Action.WARN else Action.BLOCK
+        return Check(action, (*kept_findings, *kept_notes, Finding(OVER_CAP)))
     return Check(check.action, check.findings + tuple(notes), check.edits)
 
 
@@ -355,13 +362,7 @@ class SecretScanner:
             return self._legacy_find(text)
         if not self._normalize:
             return _unique(self._direct(text))
-        return _unique(
-            chain(
-                self._direct(text),
-                _in_view(text, self._direct),
-                find_encoded(text, legacy=self._patterns),
-            )
-        )
+        return _unique(chain(self._direct(text), _in_view(text, self._direct)))
 
     def scan(self, text: str, *, stage: Stage) -> Check:
         if self._legacy:
@@ -393,7 +394,14 @@ class SecretScanner:
                 if not documented_secret(text[finding.start : finding.end])
             )
         notes: list[Finding] = []
-        found = chain(uri_findings, self._find(text), stripe_findings)
+        # Finish the bounded encoded pass even when ordinary matches fill the report.
+        # Keep its positioned findings in their original order after the direct passes.
+        encoded = (
+            tuple(_spanned(find_encoded(text, legacy=self._patterns), notes))
+            if self._normalize
+            else ()
+        )
+        found = chain(uri_findings, self._find(text), encoded, stripe_findings)
         collected = _decision(_spanned(found, notes), Action.WARN, "[SECRET]")
         if collected.action == Action.ERROR:
             return collected
