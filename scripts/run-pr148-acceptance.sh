@@ -32,10 +32,10 @@ if [[ -n "$(git status --porcelain)" ]]; then
   exit 2
 fi
 
-git fetch -q --no-tags "$source_repo" "$ref"
+git fetch -q --no-tags --update-shallow "$source_repo" "$ref"
 candidate=$(git rev-parse 'FETCH_HEAD^{commit}')
 git switch -q --detach "$candidate"
-git fetch -q --no-tags "$catalogue" "$runner"
+git fetch -q --no-tags --update-shallow "$catalogue" "$runner"
 paths=('scripts/acceptance*.py' 'tests/platform/test_acceptance*.py'
        'sdk/tests/contracts/test_acceptance*.py' tests/acceptance
        docs/spec/acceptance.md docs/acceptance-traceability.md)
