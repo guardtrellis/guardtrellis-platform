@@ -32,7 +32,7 @@ jobs:
       - name: Stage the site
         run: |
           mkdir _site
-          cp -r index.html a b c assets _site/
+          cp -r index.html assets _site/
           if [ -f CNAME ]; then cp CNAME _site/; fi
       - uses: actions/upload-pages-artifact@v4
         with:
