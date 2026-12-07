@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>GuardTrellis website: three directions</title>
+<link rel="icon" href="assets/favicon.png">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#0B0F10;color:#E6EEEC;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;display:flex;flex-direction:column;align-items:center;padding:56px 24px}
+main{width:100%;max-width:1100px;display:flex;flex-direction:column;gap:32px}
+h1{margin:0;font-size:32px}
+p{margin:0;color:#A5B3B0;line-height:1.6}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+a.card{display:flex;flex-direction:column;gap:12px;padding:28px;border-radius:14px;text-decoration:none;min-height:220px;border:1px solid #233;transition:transform .15s}
+a.card:hover,a.card:focus-visible{transform:translateY(-3px)}
+a.card b{font-size:24px}a.card span{line-height:1.5}
+.a{background:#06090B;color:#D6E4E0;border-color:#1B2E2A}.a b{color:#2BE38A;font-family:ui-monospace,monospace}
+.b{background:#EFEDE6;color:#121614;border-color:#121614}.b b{text-transform:uppercase;letter-spacing:.04em}
+.c{background:#04121A;color:#CFE6E4;border-color:#1E5A60}.c b{color:#3FE0B0}
+</style>
+</head>
+<body>
+<main>
+<div style="display:flex;align-items:center;gap:14px"><img src="assets/gt-mark-ondark.png" alt="" width="34" height="40"><h1>GuardTrellis website: three directions</h1></div>
+<p>Review builds, not indexed by search engines. Open each one on a laptop and a phone, then pick one, or a mix.</p>
+<div class="grid">
+<a class="card a" href="a/"><b>A · Interceptor</b><span>A security console in green on black. The hero is a live hook audit log scrolling by.</span></a>
+<a class="card b" href="b/"><b>B · Redacted</b><span>A declassified case file. Secrets are blacked out and revealed on hover, and a CLEARED stamp lands.</span></a>
+<a class="card c" href="c/"><b>C · Lattice</b><span>The woven shield as a live threat map. Calls flow along the strands and are stopped where they cross.</span></a>
+</div>
+</main>
+</body>
+</html>

@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>GuardTrellis: local guardrails for AI coding agents</title>
+<meta name="description" content="GuardTrellis blocks, warns or masks secrets and personal data before your AI coding agent reads or sends them. Local, open source, Apache-2.0.">
+<link rel="icon" href="../assets/favicon.png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#06090B;--panel:#0A1012;--line:#1B2E2A;--line2:#13221F;--ink:#D6E4E0;--muted:#9FB3AD;--dim:#6F8781;--hi:#F2FBF8;--green:#2BE38A;--red:#FF6B5B;--amber:#F5B544;--blue:#6FB7FF;--mono:'JetBrains Mono',ui-monospace,monospace}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;background-image:linear-gradient(rgba(43,227,138,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(43,227,138,.05) 1px,transparent 1px);background-size:48px 48px}
+a{color:var(--green);text-decoration:none}a:hover{color:#8FF5C2}
+.wrap{max-width:1240px;margin:0 auto;padding:0 24px}
+.mono{font-family:var(--mono)}
+.kicker{margin:0;font-family:var(--mono);font-size:13px;color:var(--green);letter-spacing:.12em;text-transform:uppercase}
+header{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;padding:22px 0;border-bottom:1px solid var(--line2)}
+.brand{display:flex;align-items:center;gap:12px;color:#E9F5F1;font-family:var(--mono);font-weight:700;font-size:18px}
+nav{display:flex;flex-wrap:wrap;gap:24px;font-family:var(--mono);font-size:14px}
+nav a{color:var(--muted)}nav a.gh{color:var(--green)}
+.hero{display:flex;flex-wrap:wrap;gap:56px;align-items:center;padding:88px 0 72px}
+.hero>div{flex:1 1 440px;min-width:0}
+.copy{display:flex;flex-direction:column;gap:26px}
+h1{margin:0;font-family:var(--mono);font-size:clamp(36px,5vw,60px);line-height:1.05;font-weight:700;color:var(--hi);letter-spacing:-.02em}
+h1 span{color:var(--red)}
+.lead{margin:0;font-size:19px;line-height:1.6;color:var(--muted);max-width:540px}
+.ctas{display:flex;flex-wrap:wrap;gap:14px}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 24px;border-radius:6px}
+.btn.primary{background:var(--green);color:#04130B;font-weight:600}
+.btn.ghost{border:1px solid #2A403B;color:var(--ink);font-family:var(--mono);font-size:14px}
+.console{position:relative;overflow:hidden;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.console .bar{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:12px;color:var(--dim)}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--green)}
+.scan{position:absolute;left:0;right:0;top:0;height:60px;background:linear-gradient(180deg,transparent,rgba(43,227,138,.07),transparent);animation:scan 6s linear infinite;pointer-events:none}
+@keyframes scan{from{transform:translateY(-100%)}to{transform:translateY(900%)}}
+.log{list-style:none;margin:0;padding:18px 16px;display:flex;flex-direction:column;gap:10px;font-family:var(--mono);font-size:13px;line-height:1.5;min-height:420px}
+.log li{display:grid;grid-template-columns:70px 84px minmax(0,1fr);gap:12px;align-items:baseline;padding:10px 12px;background:#0D1517;border:1px solid #16241F;border-radius:6px;animation:rowin .45s ease both}
+@keyframes rowin{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}
+.t{color:#5E746E}.what{color:var(--ink)}.code{color:var(--dim)}
+.act{font-weight:700}.BLOCKED{color:var(--red)}.REDACTED{color:var(--amber)}.LOGGED{color:var(--blue)}.ALLOWED{color:var(--green)}
+.prompt{color:var(--green);padding:4px 12px}.cursor{animation:blink 1s steps(1) infinite}@keyframes blink{50%{opacity:0}}
+.hosts{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:26px 0;border-top:1px solid var(--line2);border-bottom:1px solid var(--line2);font-family:var(--mono);font-size:14px}
+.hosts .pill{padding:8px 14px;border:1px solid #1F3330;border-radius:999px;color:#CFE3DD}
+.hosts .end{margin-left:auto;color:var(--dim)}
+section.block{padding:96px 0;display:flex;flex-direction:column;gap:36px}
+h2{margin:0;font-family:var(--mono);font-size:clamp(28px,3.4vw,38px);line-height:1.15;color:var(--hi)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.card{padding:24px;background:var(--panel);border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;gap:12px}
+.card .n{font-family:var(--mono);font-size:13px;color:var(--green)}
+.card h3{margin:0;font-size:20px;color:var(--hi)}
+.card p{margin:0;font-size:15px;line-height:1.55;color:var(--muted)}
+.split{display:flex;flex-wrap:wrap;gap:40px}.split>*{flex:1 1 360px;min-width:0}
+.catches{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;font-family:var(--mono);font-size:13px;flex:1 1 560px}
+.catch{padding:16px;background:var(--panel);border:1px solid var(--line);border-radius:8px;display:flex;flex-direction:column;gap:6px}
+.catch .k{color:var(--dim)}.catch .s{overflow-wrap:anywhere}
+.install{padding:56px;margin-bottom:96px;background:var(--panel);border:1px solid var(--line);border-radius:14px;display:flex;flex-wrap:wrap;gap:40px;align-items:center}
+.install>div{flex:1 1 320px;min-width:0;display:flex;flex-direction:column;gap:14px}
+pre{flex:1 1 520px;min-width:0;margin:0;overflow-x:auto;padding:22px;background:#050809;border:1px solid #16241F;border-radius:8px;font-family:var(--mono);font-size:14px;line-height:1.8;color:#CFE3DD}
+pre .c{color:#5E746E}pre .p{color:var(--green)}
+footer{display:flex;flex-wrap:wrap;gap:24px;justify-content:space-between;padding:32px 0 48px;border-top:1px solid var(--line2);font-family:var(--mono);font-size:13px;color:var(--dim)}
+footer nav a{color:var(--muted)}
+@media (max-width:640px){.install{padding:28px}.log li{grid-template-columns:62px minmax(0,1fr)}.log li .t{display:none}.hosts .end{margin-left:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<a class="brand" href="#top"><img src="../assets/gt-mark-ondark.png" alt="" width="30" height="35">guardtrellis</a>
+<nav aria-label="Main">
+<a href="#how">how it works</a><a href="#catches">what it catches</a><a href="#install">install</a>
+<a href="https://github.com/guardtrellis/guardtrellis/tree/main/docs/quickstart">docs</a>
+<a class="gh" href="https://github.com/guardtrellis/guardtrellis">github ↗</a>
+</nav>
+</header>
+
+<main id="top">
+<section class="hero">
+<div class="copy">
+<p class="kicker">// local guardrails for AI coding agents</p>
+<h1>Your agent just tried to read <span>.env</span>.<br>We said no.</h1>
+<p class="lead">GuardTrellis sits on the hooks of Claude Code, Codex, Copilot and Cursor, and inside VS Code. It reads what the agent is about to read or send, and blocks, warns or masks secrets and personal data before they leave your machine.</p>
+<div class="ctas"><a class="btn primary" href="#install">Install in 5 minutes</a><a class="btn ghost" href="#how">see a block →</a></div>
+</div>
+<div>
+<div class="console" role="img" aria-label="A live GuardTrellis audit log showing blocked, redacted, logged and allowed agent actions">
+<div class="scan" aria-hidden="true"></div>
+<div class="bar"><span class="dot"></span><span>guardtrellis · hook audit · live</span><span style="margin-left:auto">policy: privacy</span></div>
+<ol class="log" id="log" aria-hidden="true"></ol>
+<div class="prompt mono" aria-hidden="true">$ <span class="cursor">▍</span></div>
+</div>
+</div>
+</section>
+
+<section class="hosts" aria-label="Integrations">
+<span style="color:var(--dim);margin-right:12px">guards</span>
+<span class="pill">Claude Code</span><span class="pill">Codex</span><span class="pill">GitHub Copilot</span><span class="pill">Cursor</span><span class="pill">VS Code</span>
+<span class="end">one SDK underneath · Apache-2.0</span>
+</section>
+
+<section class="block" id="how">
+<div style="display:flex;flex-direction:column;gap:12px;max-width:680px"><p class="kicker">// how it works</p><h2>Every tool call passes a checkpoint.</h2></div>
+<div class="cards">
+<div class="card"><span class="n">01 · intercept</span><h3>The agent reaches for a tool</h3><p>Read a file, run a shell, call MCP, send a prompt: the host calls GuardTrellis first.</p></div>
+<div class="card"><span class="n">02 · scan</span><h3>One local engine reads it</h3><p>Formats, disguises and personal data, in bounded time, with nothing sent anywhere.</p></div>
+<div class="card"><span class="n">03 · decide</span><h3>Policy picks the action</h3><p>agent-default, secrets, privacy or audit. Allow, warn, redact or block.</p></div>
+<div class="card"><span class="n">04 · record</span><h3>Audit, without the secret</h3><p>A local log of codes and counts. Never the value it caught.</p></div>
+</div>
+</section>
+
+<section class="split" id="catches" style="padding:0 0 96px">
+<div style="display:flex;flex-direction:column;gap:16px"><p class="kicker">// what it catches</p><h2>Keys, tokens and people. Even in disguise.</h2>
+<p class="lead" style="font-size:17px">Vendor keys and connection strings, keys hidden by encoding, look-alike letters or invisible characters, and personal data like Aadhaar, PAN and phone numbers, with their context.</p></div>
+<div class="catches">
+<div class="catch"><span class="k">aws secret key</span><span class="s">SecretAccessKey: "wJalr…KEY"</span><span class="REDACTED">→ redacted in tool output</span></div>
+<div class="catch"><span class="k">percent-encoded token</span><span class="s">t=%67%68%70%5F%41%42…</span><span class="BLOCKED">→ decoded, then blocked</span></div>
+<div class="catch"><span class="k">connection string</span><span class="s">postgres://app:Xk29…@db:5432</span><span class="BLOCKED">→ blocked in tool arguments</span></div>
+<div class="catch"><span class="k">look-alike letters</span><span class="s">ghp_ＡＢ… (fullwidth, zero-width)</span><span class="BLOCKED">→ normalised, then caught</span></div>
+<div class="catch"><span class="k">aadhaar · privacy policy</span><span class="s">my aadhaar is 2345 6789 0124</span><span class="BLOCKED">→ blocked in prompts</span></div>
+<div class="catch"><span class="k">self-protection</span><span class="s">sh -c 'rm "$1"' _ ~/.claude/settings.json</span><span class="BLOCKED">→ blocked: hook config</span></div>
+</div>
+</section>
+
+<section class="install" id="install">
+<div><h2 style="font-size:34px">Local. Verified. Yours.</h2>
+<p class="lead" style="font-size:16px">Nothing leaves your machine. The audit log keeps codes and counts, never the secret. Every release is checksummed and attested, and the install script checks both before it runs anything.</p>
+<a href="https://github.com/guardtrellis/guardtrellis/tree/main/docs/quickstart" class="mono" style="font-size:14px">quickstarts for every host →</a></div>
+<pre><span class="c"># verify, install, connect</span>
+<span class="p">$</span> curl -fsSLO https://github.com/guardtrellis/guardtrellis/releases/latest/download/install.sh
+<span class="p">$</span> gh attestation verify install.sh --repo guardtrellis/guardtrellis
+<span class="p">$</span> sh install.sh
+<span class="p">$</span> guardtrellis install claude-code
+<span class="p">$</span> guardtrellis doctor</pre>
+</section>
+</main>
+
+<footer>
+<span>© GuardTrellis · Apache-2.0 · review build A</span>
+<nav aria-label="Footer"><a href="../">all three directions</a><a href="https://github.com/guardtrellis/guardtrellis/blob/main/docs/security-model.md">security model</a><a href="https://github.com/guardtrellis/guardtrellis/releases">changelog</a><a href="https://pypi.org/project/guardtrellis/">pypi</a></nav>
+</footer>
+</div>
+<script>
+(() => {
+  const events = [
+    ['BLOCKED', 'claude-code · Read  .env', 'secret_aws_access_key · file read'],
+    ['REDACTED', 'codex · tool output  curl api/users', 'pii_email ×3 · masked before the model saw it'],
+    ['BLOCKED', 'cursor · Shell  rm ~/.cursor/hooks.json', 'self_protection_host_config'],
+    ['LOGGED', 'copilot · prompt  "use key sk_live_…"', 'wanted block; Copilot prompts can only log'],
+    ['ALLOWED', 'claude-code · Edit  src/app.py', 'no findings'],
+    ['BLOCKED', 'claude-code · Bash  sh -c \'rm "$1"\' _ ~/.claude/settings.json', 'self_protection_host_config'],
+    ['REDACTED', 'claude-code · tool output  cat config.yml', 'secret_aws_secret_access_key · masked'],
+  ];
+  const log = document.getElementById('log');
+  if (!log) return;
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let i = 0, t = new Date();
+  const add = () => {
+    const [act, what, code] = events[i++ % events.length];
+    t = new Date(t.getTime() + 4000 + Math.random() * 9000);
+    const li = document.createElement('li');
+    const cells = [[t.toTimeString().slice(0, 8), 't'], [act, 'act ' + act]];
+    for (const [text, cls] of cells) { const s = document.createElement('span'); s.className = cls; s.textContent = text; li.append(s); }
+    const d = document.createElement('span'); d.style.minWidth = '0';
+    const w = document.createElement('span'); w.className = 'what'; w.textContent = what;
+    const c = document.createElement('span'); c.className = 'code'; c.textContent = code;
+    d.append(w, document.createElement('br'), c); li.append(d);
+    log.append(li);
+    while (log.children.length > 5) log.firstElementChild.remove();
+  };
+  for (let k = 0; k < 5; k++) add();
+  if (!still) setInterval(add, 2600);
+})();
+</script>
+</body>
+</html>
