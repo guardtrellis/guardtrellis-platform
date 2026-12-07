@@ -1,8 +1,26 @@
 # Run the acceptance catalogue on PR #148
 
-Use this recipe to reproduce the test of the GuardTrellis 0.3.0 candidate on 4 December 2026. The PR and the catalogue live in separate repositories. The setup uses the PR's product code, configuration and native tests, then adds the published catalogue and its independent checks. [PR #148](https://github.com/guardtrellis/guardtrellis/pull/148) · [Acceptance runner at the tested revision](https://github.com/guardtrellis/guardtrellis-platform/tree/adafac11c6c7dd05df60bab42760ddd76fd45fab)
+From the root of the catalogue checkout, run this command after Omkar pushes a change. It requires Bash, Git, uv, Python 3.9 or newer, and read access to the PR repository.
 
-## What the run found
+```sh
+./scripts/run-pr148-acceptance.sh ../guardtrellis-pr148-checks
+```
+
+The first run creates the dedicated test checkout. Later runs reuse its environment and keep each dated report. The command fetches the current PR head, overlays the committed catalogue and independent tests, and prints both source revisions. The report records a local test commit whose parent is the product revision.
+
+To test a committed local change before pushing, pass the repository path and revision explicitly.
+
+```sh
+./scripts/run-pr148-acceptance.sh ../guardtrellis-pr148-checks ../guardtrellis HEAD
+```
+
+Open `../guardtrellis-pr148-checks/acceptance-reports/latest.md` or the dated report printed by the command even when it exits nonzero. **Local checks** reports the mapped checks for each case. **Commands** links the full suite logs and any additional failures. **Actual app** identifies journeys that still need evidence in the catalogue. [Report guide](spec/acceptance.md#run-after-each-change)
+
+## Historical run on 4 December 2026
+
+The remaining sections reproduce the original baseline using its pinned candidate and harness. [PR #148](https://github.com/guardtrellis/guardtrellis/pull/148) · [Historical acceptance runner](https://github.com/guardtrellis/guardtrellis-platform/tree/adafac11c6c7dd05df60bab42760ddd76fd45fab)
+
+### What the run found
 
 The completed command returned exit code 1 on macOS arm64 with Python 3.12. The local test commit was `11933a23e2be954fb99156c12231f2e53c6693de`. The setup below checks the same Git tree even when the local commit timestamp differs.
 
@@ -27,7 +45,7 @@ An earlier clean-checkout SDK run also failed the concurrent audit-writer test. 
 - **A13, editor limits.** Editor protocol v1 returned `allow` and the entire checked text for both 100,000 and 100,001 ASCII characters. The second request should explain the limit and withhold the draft.
 - **C07, D03 and D12, release evidence.** With otherwise passing synthetic evidence, the gate accepted a verified host record aged exactly 30 days. It also passed a candidate when one OS reported 300 seconds, 301 seconds or no install time.
 
-## Prepare a fresh checkout
+### Recreate the baseline checkout
 
 Use Bash or zsh with Git, Python 3.9 or newer, uv, and read access to both repositories. Run the following block once from a directory where you can create a new `guardtrellis-pr148` checkout.
 
@@ -64,7 +82,7 @@ test "$(git rev-parse HEAD^)" = "$pr"
 test "$(git rev-parse 'HEAD^{tree}')" = bbc32a7b953a01684d544839586aa142a2cf436c
 ```
 
-## Run and read the report
+### Run the baseline
 
 From `guardtrellis-pr148`, set the PR's workflow-tool cache once per shell. Its release rehearsals use temporary directories. A shared cache lets them reuse the pinned actionlint and ShellCheck downloads. The PR checks the archive hashes on each use.
 
