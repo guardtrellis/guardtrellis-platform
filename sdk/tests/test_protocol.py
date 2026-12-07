@@ -370,7 +370,7 @@ CASES = parity_cases()
 
 
 @pytest.mark.parametrize("name,request_packet,response", CASES, ids=[case[0] for case in CASES])
-def test_vscode_packets_get_the_runtimes_responses(name, request_packet, response):
+def test_editor_requests_get_the_engines_decisions(name, request_packet, response):
     raw = stringify(request_packet)
     assert protocol.handle(raw) == response
     vscode_accepts(response, request_packet)

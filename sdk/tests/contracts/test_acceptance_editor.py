@@ -1,5 +1,6 @@
 """A12/A13 and the B16 wire contract, through the command an editor launches."""
 
+import base64
 import json
 import os
 import subprocess
@@ -9,7 +10,7 @@ from pathlib import Path
 import pytest
 from jsonschema import Draft202012Validator
 
-from guardtrellis import Action, Finding, Result, Stage, protocol
+from guardtrellis import protocol
 from guardtrellis.guard import capped_findings
 
 
@@ -111,11 +112,16 @@ def test_a12_even_a_capped_warning_cannot_supply_a_draft():
     assert response["findings"][-1] == {"code": "over_cap", "start": 0, "end": 0}
 
 
-def test_b16_partial_scan_warning_withholds_draft_at_server(monkeypatch):
-    # Exercise the protocol boundary even when the optional detection pack is absent.
-    warning = Result(Action.WARN, Stage.INPUT, "unchecked", (Finding("coverage_partial_encoded"),))
-    monkeypatch.setattr(protocol, "_scan", lambda _: warning)
-    response = json.loads(protocol.handle(request("unchecked")))
+def test_b16_partial_scan_warning_withholds_draft_at_server():
+    # Each distinct, harmless encoded run consumes one slot in the 256-run budget.
+    lines = [
+        "note: " + base64.b64encode(f"release notes {i:012d}".encode()).decode("ascii")
+        for i in range(261)
+    ]
+    control = check_packet(request(lines[0]))
+    assert control["action"] == "allow" and control["text"] == lines[0]
+    assert control["findings"] == []
+    response = check_packet(request("\n".join(lines)))
     assert response["action"] == "error" and "text" not in response
     assert response["findings"] == [{"code": "coverage_partial_encoded", "start": 0, "end": 0}]
 

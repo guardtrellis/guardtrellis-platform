@@ -8,7 +8,8 @@ ENGINE = "sdk:tests.test_engine"
 REVIEW = "sdk:tests.test_detection_review_fixes"
 READINESS = "sdk:tests.test_readiness_v2"
 GATE = "platform:tests.platform.test_scripts"
-INSTALL_TIME = f"{GATE}::test_d03_d12_release_requires_each_install_under_five_minutes"
+ACCEPTANCE_GATES = "platform:tests.platform.test_acceptance_gates"
+INSTALL_TIME = f"{ACCEPTANCE_GATES}::test_d03_d12_release_requires_each_install_under_five_minutes"
 
 # Select functions within mixed-purpose modules. A selector includes every
 # parameter of the named function. The runner reports skipped and xfailed
@@ -29,12 +30,12 @@ COVERAGE: dict[str, tuple[str, ...]] = {
         "step:install",
         "sdk:tests.test_cli::test_file_and_stdin_preserve_exact_binary_utf8",
         "sdk:tests.test_detector_profiles",
-        "sdk:tests.test_protocol::test_vscode_packets_get_the_runtimes_responses",
+        "sdk:tests.test_protocol::test_editor_requests_get_the_engines_decisions",
     ),
     "A05": (
         "sdk:tests.test_policies",
         "sdk:tests.test_detector_profiles::test_unknown_profiles_are_rejected",
-        "sdk:tests.test_protocol::test_vscode_packets_get_the_runtimes_responses",
+        "sdk:tests.test_protocol::test_editor_requests_get_the_engines_decisions",
         "sdk:tests.test_json_tools::test_tool_exact_allowlist_and_schema",
         "sdk:tests.test_json_tools::test_tool_rejects_invalid_arguments",
     ),
@@ -128,8 +129,8 @@ COVERAGE: dict[str, tuple[str, ...]] = {
         f"{POLICY}::test_a10_chunked_result_preserves_the_text_after_a_complete_key",
     ),
     "C07": (
-        f"{GATE}::test_c07_verified_host_evidence_expires_on_day_30",
-        f"{GATE}::test_c07_contract_evidence_keeps_its_existing_window_at_the_boundary",
+        f"{ACCEPTANCE_GATES}::test_c07_verified_host_evidence_expires_on_day_30",
+        f"{ACCEPTANCE_GATES}::test_c07_contract_evidence_keeps_its_existing_window_at_the_boundary",
         f"{GATE}::test_enforcement_counts_every_supported_host",
     ),
     "D01": ("step:build", f"{GATE}::test_repo_versions_agree", f"{GATE}::test_version_mismatch_is_reported"),
