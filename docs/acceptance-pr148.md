@@ -20,6 +20,8 @@ Use the **Product** commit in the report when recording installed-app variants i
 
 ## 22 December 2026 review
 
+For the next candidate, use the [local first-use worksheet](../tools/first-use/README.md) to time the complete journey on each clean OS. Preserve failed attempts as well as successful blocks. This exercise is separate from running the catalogue.
+
 The [package comparison](review-pr148-builds.md) checks the five CLI archives and the five VSIX packages. It records a difference on both Linux targets and the result of rebuilding from the matching archives.
 
 The [macOS record](../tests/acceptance/runs/2026-12-22-pr148-macos.md) covers product `864ac38`, both Git versions tested, clean package installs and the installed CLI and editor observations. The rerun had 31 passing local case checks, zero failures, one incomplete case and 30 without a local check. The [ledger](../tests/acceptance/results.csv) distinguishes exposure disclosures from protection. Review the remaining variants before making a host-wide claim.

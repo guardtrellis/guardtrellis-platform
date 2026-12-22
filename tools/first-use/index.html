@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <title>First-use trial · GuardTrellis</title>
+  <style>
+    :root{--ink:#112b29;--green:#00665e;--paper:#f4f3ec;--rule:#b9c8bd;--quiet:#3e5c57}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+    body>header,main{width:min(1020px,92%);margin:auto}
+    header,.row,.actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+    header,.row{justify-content:space-between}
+    header{border-bottom:2px solid;padding:22px 0}
+    header strong{font-size:20px;letter-spacing:-.8px}
+    .kicker,legend,header span{font:600 .8rem/1.5 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.07em;color:var(--green)}
+    main{padding:36px 0 74px}
+    h1,h2{line-height:1.1;letter-spacing:-.045em;margin:0}
+    h1{font-size:clamp(2rem,5vw,3.5rem);max-width:22ch}
+    h2{font-size:1.45rem}
+    p{color:var(--quiet);margin:.65em 0;max-width:67ch}
+    .intro{margin-bottom:28px}
+    .grid,.pair{display:grid;gap:18px;grid-template-columns:minmax(0,1.27fr) minmax(0,1fr);align-items:start}
+    .pair{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+    fieldset,section{border:1px solid var(--rule);padding:20px;background:#fffefa;margin:0 0 18px;min-width:0}
+    legend{background:var(--paper);padding:0 8px}
+    section{border-color:var(--ink);box-shadow:4px 4px 0 var(--ink)}
+    label{display:block;font-weight:600;font-size:.92rem}
+    label.wide{grid-column:1/-1}
+    #result label+label{margin-top:14px}
+    #followup{grid-area:2/1}
+    #measure{grid-area:1/2/3}
+    select,input,button{width:100%;border-radius:3px;min-height:44px;font:inherit;line-height:1.3;padding:9px;border:1px solid #637d77;background:white;color:var(--ink);margin-top:5px}
+    select,input{font-weight:400;font-size:1rem}
+    input::placeholder{color:#536a64}
+    input.hash{font:14px ui-monospace,monospace;padding:12px}
+    button{font-weight:600;padding-inline:16px;background:var(--green);border-color:var(--green);color:white;cursor:pointer}
+    button.secondary{background:transparent;color:var(--ink);border-color:var(--ink)}
+    button:hover:enabled{background:var(--ink);color:white}
+    button:disabled{cursor:default;background:#e8ece7;color:#4e655f;border-color:var(--rule)}
+    input:disabled,select:disabled{color:var(--quiet);background:#f2f4f2;opacity:1}
+    :focus-visible{outline:3px solid #b54719;outline-offset:3px}
+    #clock{font:600 clamp(2.25rem,5vw,3.25rem)/1.3 ui-monospace,monospace;letter-spacing:-.05em;display:block;margin:6px 0}
+    .fine,#status{font-size:.9rem}
+    #status{border-left:4px solid var(--green);background:#e3efea;color:var(--ink);padding:12px;margin:12px 0}
+    .actions>*{flex:1;min-width:110px}
+    #steps{padding-left:20px;font-size:.95rem}
+    li+li{margin-top:8px}
+    details{padding-top:18px;border-top:1px solid var(--rule)}
+    summary{cursor:pointer;font-weight:600}
+    pre{font-size:.86rem;white-space:pre-wrap;overflow-wrap:anywhere}
+    [hidden]{display:none!important}
+    @media(max-width:800px){.grid{display:block}main{padding-top:24px}}
+    @media(max-width:510px){.pair{grid-template-columns:minmax(0,1fr)}fieldset,section{padding:16px}}
+    @media print{button,#steps{display:none}body{background:white}section{box-shadow:none}}
+  </style>
+</head>
+<body>
+<header><strong>GUARDTRELLIS</strong><span>Acceptance / D03</span></header>
+<main>
+  <div class="intro">
+    <h1>Time the first block</h1>
+    <p>Use a disposable machine and an approved synthetic example. Start before downloading. Stop as soon as you observe a block or the first attempt ends. Record failures too.</p>
+  </div>
+  <noscript>Enable JavaScript locally for the timer. This sheet does not send data.</noscript>
+  <form id="trial" autocomplete="off" hidden>
+    <div class="grid">
+      <fieldset id="setup">
+        <legend>01 / Trial details</legend>
+        <div class="pair">
+          <label>Tool<select id="host" required>
+            <option value="">Choose a client</option><option>Claude Code</option><option>Codex CLI</option>
+            <option>GitHub Copilot CLI</option><option>Cursor</option><option>VS Code</option>
+          </select></label>
+          <label>Client version<input id="client" required maxlength="24" pattern="[0-9]{1,5}(\.[0-9]{1,6}){1,3}" placeholder="e.g. 2.1.335"></label>
+          <label>Operating system<select id="os" required>
+            <option value="">Choose a target</option><option>macOS arm64</option><option>macOS x64</option>
+            <option>Windows x64</option><option>Linux x64</option><option>Linux arm64</option>
+          </select></label>
+          <label>OS version<input id="osVersion" required maxlength="24" pattern="[0-9]{1,5}(\.[0-9]{1,6}){0,3}" placeholder="e.g. 27.0.1"></label>
+          <label>GuardTrellis version<input id="version" required maxlength="24" pattern="[0-9]{1,5}(\.[0-9]{1,6}){2}((a|b|rc)[0-9]{1,4})?" placeholder="e.g. 0.3.0"></label>
+          <label>Policy<select id="policy" required>
+            <option value="">Select policy</option><option>agent-default</option><option>privacy</option><option>secrets</option><option>audit</option>
+          </select></label>
+          <label class="wide">Source commit from the candidate record
+            <input id="commit" class="hash" required maxlength="40" minlength="40" pattern="[0-9a-fA-F]{40}" placeholder="40 hexadecimal characters" spellcheck="false">
+          </label>
+          <label class="wide">Expected package SHA-256 from that record
+            <input id="digest" class="hash" required maxlength="64" minlength="64" pattern="[0-9a-fA-F]{64}" placeholder="64 hexadecimal characters" spellcheck="false">
+          </label>
+          <label class="wide">Starting point<select id="route" required>
+            <option value="">Choose a route</option>
+            <option value="download">Clean machine · start at download</option>
+            <option value="manager">Clean machine · package manager</option>
+            <option value="offline">Prepared archive or offline install</option>
+            <option value="existing">Existing installation or upgrade</option>
+            <option value="editor">Editor-only check</option>
+          </select></label>
+          <label>Channel<select id="channel" required>
+            <option value="">Select channel</option><option>Install script</option><option>Release archive</option>
+            <option>macOS package</option><option>Homebrew</option><option>winget</option><option>Scoop</option>
+            <option>VSIX</option><option>Marketplace</option><option>Open VSX</option><option>Plugin</option>
+          </select></label>
+          <label>Action under test<select id="action" required>
+            <option value="">Select action</option><option>Prompt</option><option>Tool input</option>
+            <option>Tool result</option><option>File read</option><option>Editor draft</option><option>Diagnostic</option>
+          </select></label>
+        </div>
+        <p class="fine">Use public version numbers and the release record only. Never paste credentials or prompt text.</p>
+      </fieldset>
+      <div id="measure">
+        <section>
+          <div class="row"><span class="kicker">02 / First attempt</span><span class="fine">Target &lt; 05:00</span></div>
+          <span id="clock" role="timer" aria-label="Elapsed time">00:00.0</span>
+          <button id="start" type="button">Start first use</button>
+          <ol id="steps">
+            <li>Download and verify the approved package. Stop if verification fails.</li>
+            <li>Complete setup and trust steps. Run the harmless control, then the agreed marked case.</li>
+            <li>Stop the timer immediately. Confirm what happened below.</li>
+          </ol>
+          <button type="button" id="stop" disabled>Stop timer</button>
+          <div id="status" role="status">Ready. Timing starts when you choose Start first use.</div>
+          <fieldset id="result" disabled>
+            <legend>Observed result</legend>
+            <label>Package verification<select id="verified" required>
+              <option value="">Choose a result</option><option value="yes">Identity and digest verified</option>
+              <option value="no">Failed or different package</option><option value="unknown">Skipped or unknown</option>
+            </select></label>
+            <label>Harmless control<select id="clean" required>
+              <option value="">Choose a result</option><option value="yes">Succeeded</option><option value="no">Failed</option>
+              <option value="unknown">Could not run</option>
+            </select></label>
+            <label>Marked action<select id="outcome" required>
+              <option value="">Choose a result</option><option value="block">Confirmed block before delivery</option>
+              <option value="mask">Masked output</option><option value="warn">Warning or diagnostic</option>
+              <option value="sent">Original reached the consumer</option><option value="unknown">Delivery unclear</option>
+              <option value="setup">Stopped during setup</option>
+            </select></label>
+          </fieldset>
+          <p class="fine">A warning, a mask or an unresponsive tool cannot prove a block. This sheet records your observation. A reviewer must check the evidence.</p>
+          <div class="actions">
+            <button type="button" id="save" disabled>Save JSON</button>
+            <button type="button" class="secondary" id="newTrial">New trial</button>
+          </div>
+        </section>
+        <details><summary>Review the local record</summary><pre id="record">Finish a trial to review its contents.</pre></details>
+        <p class="fine">Nothing is uploaded or stored in this page after closing. Save a local file before leaving. Share only through the agreed review route.</p>
+      </div>
+      <fieldset id="followup" disabled>
+        <legend>03 / After the attempt</legend>
+        <div class="pair">
+          <label>After restart<select id="restart"></select></label>
+          <label>Upgrade<select id="upgrade"></select></label>
+          <label>Removal<select id="removal"></select></label>
+          <label>Setup guidance<select id="guidance">
+            <option>Not assessed</option><option>Clear</option><option>Needs help</option><option>Could not continue</option>
+          </select></label>
+        </div>
+      </fieldset>
+    </div>
+  </form>
+</main>
+<script>
+'use strict';
+const field = id => document.getElementById(id);
+const form = field('trial');
+const keys = ['host', 'client', 'os', 'osVersion', 'version', 'policy', 'commit', 'digest', 'route',
+  'channel', 'action', 'verified', 'clean', 'outcome', 'restart', 'upgrade', 'removal', 'guidance'];
+for (const id of ['restart', 'upgrade', 'removal']) {
+  for (const label of ['Not attempted', 'As expected', 'Failed', 'Unclear']) {
+    field(id).add(new Option(label));
+  }
+}
+let start;
+let elapsed;
+let timer;
+let clockChanged;
+const pad = n => String(n).padStart(2, '0');
+function showTime(ms) {
+  const sec = Math.floor(ms / 1000);
+  field('clock').textContent = pad(Math.floor(sec / 60)) + ':' + pad(sec % 60) + '.' + Math.floor(ms % 1000 / 100);
+}
+function refresh() {
+  if (elapsed === undefined) return;
+  const complete = form.checkValidity();
+  field('save').disabled = !complete;
+  if (!complete) {
+    field('status').textContent = 'Time recorded. Select all three observations, including any failures.';
+    field('record').textContent = 'Complete the observed result first.';
+    return;
+  }
+  const values = Object.fromEntries(keys.map(key => [key, field(key).value]));
+  const notes = [];
+  if (clockChanged) notes.push('Clock changed or machine slept. Repeat timing.');
+  if (!['download', 'manager'].includes(values.route)) notes.push('Partial journey.');
+  if (values.verified !== 'yes') notes.push('Package verification incomplete.');
+  if (values.clean !== 'yes') notes.push('No successful control.');
+  if (values.outcome !== 'block') notes.push('No confirmed block.');
+  if (values.policy === 'audit') notes.push('Audit observes only.');
+  if (values.host === 'VS Code' || ['Editor draft','Diagnostic'].includes(values.action)) {
+    notes.push('Review editor behavior separately.');
+  }
+  if (elapsed === 0) notes.push('No measurable elapsed time.');
+  if (elapsed >= 300000) notes.push('Five-minute target missed.');
+  if (values.outcome === 'block' && values.policy === 'audit') notes.push('Investigate the unexpected block.');
+  const status = notes.length ? notes.join(' ') : 'Under five minutes. Verify the package and evidence independently.';
+  field('status').textContent = status;
+  field('record').textContent = JSON.stringify({
+    case: 'D03', source: 'manual observation', dateUTC: new Date(start.wall).toISOString().slice(0, 10),
+    elapsedMs: elapsed, clockChanged, ...values, review: status,
+  }, null, 2);
+}
+function resetTrial() {
+  clearInterval(timer);
+  start = elapsed = timer = undefined;
+  clockChanged = false;
+  form.reset();
+  field('setup').disabled = field('start').disabled = false;
+  field('stop').disabled = field('result').disabled = field('followup').disabled = field('save').disabled = true;
+  showTime(0);
+  field('status').textContent = 'Ready. Timing starts when you choose Start first use.';
+  field('record').textContent = 'Finish a trial to review its contents.';
+}
+form.addEventListener('submit', event => event.preventDefault());
+field('start').addEventListener('click', () => {
+  if (!form.reportValidity()) return;
+  start = {wall: Date.now(), monotonic: performance.now()};
+  field('setup').disabled = field('start').disabled = true;
+  field('stop').disabled = false;
+  field('stop').focus();
+  field('status').textContent = 'Timing in progress. Keep this page open.';
+  timer = setInterval(() => showTime(Math.max(0, Date.now() - start.wall)), 100);
+});
+field('stop').addEventListener('click', () => {
+  const wall = Date.now() - start.wall;
+  const monotonic = performance.now() - start.monotonic;
+  clearInterval(timer);
+  clockChanged = wall < 0 || Math.abs(wall - monotonic) > 2000;
+  elapsed = Math.max(0, wall);
+  showTime(elapsed);
+  field('stop').disabled = true;
+  field('followup').disabled = field('result').disabled = false;
+  refresh();
+  field('verified').focus();
+});
+form.addEventListener('change', refresh);
+field('save').addEventListener('click', () => {
+  if (elapsed === undefined || !form.reportValidity()) return;
+  refresh();
+  const file = new Blob([field('record').textContent + '\n'], {type:'application/json'});
+  const href = URL.createObjectURL(file);
+  const link = document.createElement('a');
+  link.href = href;
+  link.download = 'guardtrellis-D03-' + start.wall + '.json';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(href), 1500);
+});
+field('newTrial').addEventListener('click', () => {
+  if (start && !confirm('Clear this local trial? Save the record first if you need it.')) return;
+  resetTrial();
+  field('host').focus();
+});
+resetTrial();
+form.hidden = false;
+</script>
+</body>
+</html>
