@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy, local logs and support | GuardTrellis</title>
+  <meta name="description" content="See how GuardTrellis handles prompts, tool events and audit logs. Compare agent policies, understand host limits and report problems safely.">
+  <link rel="canonical" href="https://www.guardtrellis.com/privacy.html">
+  <meta property="og:title" content="Privacy, local logs and support | GuardTrellis">
+  <meta property="og:description" content="See how GuardTrellis handles prompts, tool events and audit logs. Compare agent policies, understand host limits and report problems safely.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://www.guardtrellis.com/privacy.html">
+  <meta property="og:site_name" content="GuardTrellis">
+  <meta property="og:image" content="https://www.guardtrellis.com/assets/preview.png">
+  <meta property="og:image:alt" content="GuardTrellis local checks for AI coding agents">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#f3f2eb">
+  <link rel="icon" href="assets/favicon.png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/ibm-plex-sans-condensed-latin-700-normal.woff2" crossorigin>
+  <link rel="stylesheet" href="assets/site.css">
+  <script src="assets/site.js" defer></script>
+</head>
+<body id="top">
+<a class="skip" href="#main">Skip to content</a>
+<header class="wrap">
+  <a class="brand" href="index.html"><img src="assets/gt-mark.png" alt="" width="32" height="38">GuardTrellis</a>
+  <nav aria-label="Main">
+      <a href="index.html#integrations">Integrations</a>
+      <a href="sdk.html">Python SDK</a>
+      <a href="privacy.html" aria-current="page">Privacy</a>
+      <a href="releases.html">Releases</a>
+      <a class="external" href="https://github.com/guardtrellis/guardtrellis">GitHub <span aria-hidden="true">↗</span></a>
+  </nav>
+</header>
+<main id="main">
+<section class="wrap doc-title">
+  <div>
+    <a class="crumb" href="index.html">← GuardTrellis</a>
+    <p class="eyebrow">Data handling</p>
+    <h1>Privacy and limits</h1>
+  </div>
+  <p class="intro">GuardTrellis checks supported events locally. Your coding tool still controls its own history, network requests and access to files.</p>
+</section>
+<div class="wrap reading">
+  <aside class="sidebar">
+    <span class="state part">Candidate behavior</span>
+    <strong>Agent preview 0.3.0</strong>
+    <nav aria-label="On this page">
+      <a href="#scope">What gets checked</a>
+      <a href="#policies">Choose a policy</a>
+      <a href="#data">Local records</a>
+      <a href="#support">Get help</a>
+    </nav>
+
+  </aside>
+  <div class="article">
+    <section id="scope">
+      <h2>What gets checked</h2>
+      <p>In a Python app, your code decides what to send to the scanners. In an agent, the host sends selected events to a local program. A detection can lead to a block, a masked result, a warning or a local record.</p>
+      <p>A tool can ignore a decision, omit a field or continue after a timeout. A warning may arrive alongside the original content. Check the <a href="index.html#integrations">compatibility guide</a> before you rely on a particular action.</p>
+      <div class="notice warn"><strong>Keep real secrets out of tests</strong>Scanners can miss values or flag ordinary text. A masked reply cannot undo a tool that already ran or erase a message from a host transcript.</div>
+    </section>
+    <section id="policies">
+      <h2>Choose a policy</h2>
+      <p>These are the candidate’s requested actions. The host decides what it can enforce.</p>
+      <dl>
+        <dt><code>agent-default</code></dt><dd>Blocks strong secret findings on supported prompts, reads and tool arguments. Masks supported returned values. Weaker matches such as JWTs and personal data in a prompt can produce warnings.</dd>
+        <dt><code>privacy</code></dt><dd>Also requests blocks on recognised personal details such as email addresses in prompts, reads and tool arguments. Masks them in supported results.</dd>
+        <dt><code>secrets</code></dt><dd>Limits checks to secrets. Personal details and invisible characters are ignored.</dd>
+        <dt><code>audit</code></dt><dd>Observes and warns without blocking. Use synthetic examples while evaluating it.</dd>
+      </dl>
+      <p><a href="https://github.com/guardtrellis/guardtrellis/blob/864ac38f1d9c05119594b3e6d141535c56693757/docs/spec/decision-table.md">Read the decision table ↗</a></p>
+    </section>
+    <section id="data">
+      <h2>What stays on disk</h2>
+      <p>The candidate records local hook metadata such as time, version, host, action, elapsed time and finding counts by code. These records can reveal when a particular kind of secret was detected. Protect them even though the audit record excludes the submitted text.</p>
+      <ul>
+        <li>macOS · <code>~/Library/Logs/GuardTrellis/audit.jsonl</code></li>
+        <li>Linux · <code>$XDG_STATE_HOME/guardtrellis/audit.jsonl</code> or <code>~/.local/state/guardtrellis/audit.jsonl</code></li>
+        <li>Windows · <code>%LOCALAPPDATA%\GuardTrellis\logs\audit.jsonl</code></li>
+      </ul>
+      <p>Installation also writes configuration entries and receipts. GuardTrellis keeps the binary and a local fingerprint salt. Review <a href="https://github.com/guardtrellis/guardtrellis/blob/864ac38f1d9c05119594b3e6d141535c56693757/docs/privacy.md">storage, rotation and deletion ↗</a> separately from your editor history, clipboard and provider settings.</p>
+      <p>This website uses fixed examples and locally hosted fonts. It has no prompt input, background submission or analytics script. The hosting service can receive normal web requests. Opening a public feedback draft sends the selected options to GitHub.</p>
+    </section>
+    <section id="support">
+      <h2>Get help safely</h2>
+      <p>For setup problems, run <code>guardtrellis doctor</code> or open the VS Code setup report. Share only the product and host versions, operating system, policy, finding code and steps with a fictional example. Leave out prompts, logs, source code, file paths and screenshots containing private details.</p>
+      <p>Use <a href="https://github.com/guardtrellis/guardtrellis/issues">GitHub issues ↗</a> for routine bugs. For a security concern, use <a href="https://github.com/guardtrellis/guardtrellis/security/advisories/new">private vulnerability reporting ↗</a>. If a real credential may have been exposed, contact its owner through your incident process.</p>
+    </section>
+  </div>
+</div>
+</main>
+<footer class="wrap">
+  <div><a class="brand" href="index.html"><img src="assets/gt-mark.png" alt="" width="25" height="30">GuardTrellis</a>
+    <p>Open source · <a href="https://github.com/guardtrellis/guardtrellis/blob/main/LICENSE">Apache 2.0</a></p></div>
+  <nav aria-label="Footer">
+    <a href="preview.html">Beta interest</a>
+    <a href="privacy.html#support">Support</a>
+    <a href="https://github.com/guardtrellis/guardtrellis/security/advisories/new">Report a vulnerability</a>
+    <a href="https://pypi.org/project/guardtrellis/">PyPI</a>
+    <a href="#top">Back to top ↑</a>
+  </nav>
+</footer>
+</body>
+</html>

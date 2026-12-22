@@ -1,0 +1,18 @@
+# GuardTrellis
+
+> Local checks for supported secrets and personal data. Python SDK 0.2.1 is the published product. Version 0.3.0 is a platform preview under review. An event must reach a hook and the host must honor the decision.
+
+## Start here
+
+- [Python SDK](https://www.guardtrellis.com/sdk.html) explains installation and a fictional email example.
+- [Compatibility](https://www.guardtrellis.com/#integrations) lists specific versions and limits.
+- [Privacy](https://www.guardtrellis.com/privacy.html) covers local audit records, policies and safe reporting.
+- [Release notes](https://www.guardtrellis.com/releases.html) distinguish published packages from candidate builds.
+
+## Candidate integrations
+
+- [Claude Code](https://www.guardtrellis.com/integrations/claude-code.html) covers selected prompts and tools. Failed tool error content can pass through.
+- [Codex](https://www.guardtrellis.com/integrations/codex.html) requires trusted hooks. Native reads and hosted tools are outside coverage.
+- [GitHub Copilot CLI](https://www.guardtrellis.com/integrations/copilot.html) covers selected tool events. Prompts can reach the model.
+- [Cursor](https://www.guardtrellis.com/integrations/cursor.html) has contract coverage. Installed behavior is unverified.
+- [VS Code](https://www.guardtrellis.com/integrations/vscode.html) provides draft review and diagnostics. Chat and completions are outside coverage.

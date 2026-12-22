@@ -28,11 +28,14 @@ jobs:
         with:
           persist-credentials: false
       - uses: actions/configure-pages@v5
-      # The site is the repository itself, minus what GitHub keeps for the repo.
+      - name: Check local pages, links and public metadata
+        run: python3 -m unittest discover -s tests
+      # Copy just the public pages and their assets.
       - name: Stage the site
         run: |
           mkdir _site
-          cp -r index.html assets _site/
+          cp -r index.html preview.html privacy.html releases.html sdk.html integrations assets _site/
+          cp robots.txt sitemap.xml llms.txt _site/
           if [ -f CNAME ]; then cp CNAME _site/; fi
       - uses: actions/upload-pages-artifact@v4
         with:

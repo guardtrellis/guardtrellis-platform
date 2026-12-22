@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GitHub Copilot CLI tool checks with GuardTrellis | GuardTrellis</title>
+  <meta name="description" content="Compare personal and shared Copilot CLI hooks, see which Bash actions were checked, and understand why prompts, errors and cloud sessions need separate handling.">
+  <link rel="canonical" href="https://www.guardtrellis.com/integrations/copilot.html">
+  <meta property="og:title" content="GitHub Copilot CLI tool checks with GuardTrellis | GuardTrellis">
+  <meta property="og:description" content="Compare personal and shared Copilot CLI hooks, see which Bash actions were checked, and understand why prompts, errors and cloud sessions need separate handling.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://www.guardtrellis.com/integrations/copilot.html">
+  <meta property="og:site_name" content="GuardTrellis">
+  <meta property="og:image" content="https://www.guardtrellis.com/assets/preview.png">
+  <meta property="og:image:alt" content="GuardTrellis local checks for AI coding agents">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#f3f2eb">
+  <link rel="icon" href="../assets/favicon.png">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <link rel="preload" as="font" type="font/woff2" href="../assets/fonts/ibm-plex-sans-condensed-latin-700-normal.woff2" crossorigin>
+  <link rel="stylesheet" href="../assets/site.css">
+  <script src="../assets/site.js" defer></script>
+</head>
+<body id="top">
+<a class="skip" href="#main">Skip to content</a>
+<header class="wrap">
+  <a class="brand" href="../index.html"><img src="../assets/gt-mark.png" alt="" width="32" height="38">GuardTrellis</a>
+  <nav aria-label="Main">
+      <a href="../index.html#integrations" aria-current="page">Integrations</a>
+      <a href="../sdk.html">Python SDK</a>
+      <a href="../privacy.html">Privacy</a>
+      <a href="../releases.html">Releases</a>
+      <a class="external" href="https://github.com/guardtrellis/guardtrellis">GitHub <span aria-hidden="true">↗</span></a>
+  </nav>
+</header>
+<main id="main">
+<section class="wrap doc-title">
+  <div>
+    <a class="crumb" href="../index.html#integrations">← All integrations</a>
+    <p class="eyebrow">0.3.0 · Integration preview</p>
+    <h1>GitHub Copilot CLI</h1>
+  </div>
+  <p class="intro">Check selected Bash calls in GitHub Copilot CLI. Prompts can reach the model even when these hooks are installed.</p>
+</section>
+<div class="wrap reading">
+  <aside class="sidebar">
+    <span class="state part">Partial coverage</span>
+    <strong>CLI 1.0.119 · macOS arm64</strong>
+    <nav aria-label="On this page">
+      <a href="#scope">What we observed</a>
+      <a href="#setup">Setup and first check</a>
+      <a href="#remove">Removal</a>
+      <a href="#evidence">Evidence</a>
+    </nav>
+    <p class="note">Reviewed 22 December 2026<br>Candidate <a href="https://github.com/guardtrellis/guardtrellis/pull/148">864ac38 ↗</a></p>
+  </aside>
+  <div class="article">
+    <section id="scope">
+      <h2>What we observed</h2>
+      <ul>
+        <li>User hooks and a shared project file each allowed the control to run once and prevented the marked Bash command from leaving an execution marker.</li>
+        <li>The recorder received an ordinary tool result. A marked successful Bash result came back without the fabricated credential.</li>
+        <li>The shared file was generated twice in one temporary home. A second home used the same file with its own bundle at the default path.</li>
+      </ul>
+      <div class="notice warn"><strong>What remains exposed</strong>Both routes let the marked prompt reach the recorder. Failed tool errors can reach the model, and a timeout can let a call proceed. Copilot cloud and VS Code agent mode need independent trials.</div>
+    </section>
+    <section id="setup">
+      <h2>Setup and first check</h2>
+      <p>Start with personal hooks. Shared hooks affect everyone using the repository. Each collaborator and cloud job needs a working binary at the expected stable path before the shared file is committed.</p>
+      <div class="notice"><strong>For candidate testers only</strong>These commands require a verified 0.3.0 binary. Public installers are pending. Installing the published Python SDK will not add these hooks.</div>
+      <p>Inspect the proposed changes in the dry run before applying them. Start with the user scope.</p>
+      <div class="code"><pre><code>guardtrellis install copilot --dry-run</code></pre></div>
+      <p>If the scope and command are correct, apply the same settings and inspect the setup report.</p>
+      <div class="code"><pre><code>guardtrellis install copilot
+guardtrellis doctor</code></pre></div>
+      <p>Use an isolated project and a harmless tool such as a command that prints a fictional sentence. Check the tool output with synthetic data. Never paste a credential into a Copilot prompt to test these hooks.</p>
+    </section>
+    <section id="remove">
+      <h2>Removal</h2>
+      <p>Remove the user hooks before removing the binary. Close the current session and start a fresh one to check the result.</p>
+      <div class="code"><pre><code>guardtrellis uninstall copilot</code></pre></div>
+      <p>Removing personal hooks leaves a team’s shared file intact. Coordinate any change to shared hooks with the repository owner. The VS Code setup button alone cannot verify enforcement.</p>
+    </section>
+    <section id="evidence">
+      <h2>Evidence and next steps</h2>
+      <p>Each trial used fictional values and a local recorder in place of a model provider. Only the named CLI versions and actions were observed.</p>
+      <ul>
+        <li><a href="https://github.com/guardtrellis/guardtrellis/blob/864ac38f1d9c05119594b3e6d141535c56693757/arms/copilot/README.md">Read the candidate integration notes ↗</a></li>
+        <li><a href="https://github.com/guardtrellis/guardtrellis/blob/864ac38f1d9c05119594b3e6d141535c56693757/docs/quickstart/copilot.md">Review the proposed quickstart ↗</a></li>
+        <li><a href="../privacy.html">Check policies and data handling</a></li>
+      </ul>
+      <div class="actions"><a class="btn primary" href="../preview.html">Register beta interest →</a><a class="more" href="../index.html#integrations">Compare tools</a></div>
+    </section>
+  </div>
+</div>
+</main>
+<footer class="wrap">
+  <div><a class="brand" href="../index.html"><img src="../assets/gt-mark.png" alt="" width="25" height="30">GuardTrellis</a>
+    <p>Open source · <a href="https://github.com/guardtrellis/guardtrellis/blob/main/LICENSE">Apache 2.0</a></p></div>
+  <nav aria-label="Footer">
+    <a href="../preview.html">Beta interest</a>
+    <a href="../privacy.html#support">Support</a>
+    <a href="https://github.com/guardtrellis/guardtrellis/security/advisories/new">Report a vulnerability</a>
+    <a href="https://pypi.org/project/guardtrellis/">PyPI</a>
+    <a href="#top">Back to top ↑</a>
+  </nav>
+</footer>
+</body>
+</html>

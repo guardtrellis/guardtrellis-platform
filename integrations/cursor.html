@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cursor hooks and GuardTrellis preview limits | GuardTrellis</title>
+  <meta name="description" content="Explore the GuardTrellis hook contracts for Cursor. Check what needs a real trial before relying on prompt, shell, file, Tab or MCP handling.">
+  <link rel="canonical" href="https://www.guardtrellis.com/integrations/cursor.html">
+  <meta property="og:title" content="Cursor hooks and GuardTrellis preview limits | GuardTrellis">
+  <meta property="og:description" content="Explore the GuardTrellis hook contracts for Cursor. Check what needs a real trial before relying on prompt, shell, file, Tab or MCP handling.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://www.guardtrellis.com/integrations/cursor.html">
+  <meta property="og:site_name" content="GuardTrellis">
+  <meta property="og:image" content="https://www.guardtrellis.com/assets/preview.png">
+  <meta property="og:image:alt" content="GuardTrellis local checks for AI coding agents">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#f3f2eb">
+  <link rel="icon" href="../assets/favicon.png">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <link rel="preload" as="font" type="font/woff2" href="../assets/fonts/ibm-plex-sans-condensed-latin-700-normal.woff2" crossorigin>
+  <link rel="stylesheet" href="../assets/site.css">
+  <script src="../assets/site.js" defer></script>
+</head>
+<body id="top">
+<a class="skip" href="#main">Skip to content</a>
+<header class="wrap">
+  <a class="brand" href="../index.html"><img src="../assets/gt-mark.png" alt="" width="32" height="38">GuardTrellis</a>
+  <nav aria-label="Main">
+      <a href="../index.html#integrations" aria-current="page">Integrations</a>
+      <a href="../sdk.html">Python SDK</a>
+      <a href="../privacy.html">Privacy</a>
+      <a href="../releases.html">Releases</a>
+      <a class="external" href="https://github.com/guardtrellis/guardtrellis">GitHub <span aria-hidden="true">↗</span></a>
+  </nav>
+</header>
+<main id="main">
+<section class="wrap doc-title">
+  <div>
+    <a class="crumb" href="../index.html#integrations">← All integrations</a>
+    <p class="eyebrow">0.3.0 · Integration preview</p>
+    <h1>Cursor</h1>
+  </div>
+  <p class="intro">Cursor support is still being tested. Treat prompts, file reads and Tab context as exposed until a named installed version proves otherwise.</p>
+</section>
+<div class="wrap reading">
+  <aside class="sidebar">
+    <span class="state pending">Awaiting a trial</span>
+    <strong>Contracts only · no verified host version</strong>
+    <nav aria-label="On this page">
+      <a href="#scope">Proposed behavior</a>
+      <a href="#setup">Setup and first check</a>
+      <a href="#remove">Removal</a>
+      <a href="#evidence">Evidence</a>
+    </nav>
+    <p class="note">Reviewed 22 December 2026<br>Candidate <a href="https://github.com/guardtrellis/guardtrellis/pull/148">864ac38 ↗</a></p>
+  </aside>
+  <div class="article">
+    <section id="scope">
+      <h2>Proposed behavior</h2>
+      <ul>
+        <li>The candidate includes direct hooks and a plugin configuration. Its contract tests exercise prompt, shell and MCP argument checks.</li>
+        <li>The proposed MCP result path can request replacement. Shell results and other non-MCP outputs remain outside that path.</li>
+        <li>File and Tab hooks can request a denial. An on-screen warning cannot tell you whether Cursor honored it. Treat the ignore file as a separate fallback.</li>
+      </ul>
+      <div class="notice warn"><strong>Unverified in the app</strong>There is no verified installed Cursor result here. Do not rely on a block, including when a hook cannot run. The earlier 0.1.0 macOS preview used a different integration.</div>
+    </section>
+    <section id="setup">
+      <h2>Setup and first check</h2>
+      <p>Use a disposable profile with fictional files. Pick the direct hook route or the local plugin, never both. The plugin needs a stable binary path and is not a verified marketplace install.</p>
+      <div class="notice"><strong>For candidate testers only</strong>These commands require a verified 0.3.0 binary. Public installers are pending. Installing the published Python SDK will not add these hooks.</div>
+      <p>Inspect the proposed changes in the dry run before applying them. Start with the user scope.</p>
+      <div class="code"><pre><code>guardtrellis install cursor --dry-run</code></pre></div>
+      <p>If the scope and command are correct, apply the same settings and inspect the setup report.</p>
+      <div class="code"><pre><code>guardtrellis install cursor
+guardtrellis doctor</code></pre></div>
+      <p>After a restart, confirm that Cursor lists the hooks. Record ordinary and Tab reads separately, then test a harmless shell call and a marked one. An observer needs to confirm actual execution and delivery. Mark either as unknown when it cannot be seen.</p>
+    </section>
+    <section id="remove">
+      <h2>Removal</h2>
+      <p>Remove the user hooks before removing the binary. Close the current session and start a fresh one to check the result.</p>
+      <div class="code"><pre><code>guardtrellis uninstall cursor</code></pre></div>
+      <p>After removal, restart Cursor and check the hooks list. Remove a separately installed plugin through its own interface. Keep the earlier preview separate during migration.</p>
+    </section>
+    <section id="evidence">
+      <h2>Evidence and next steps</h2>
+      <p>The setup path was exercised in an isolated test harness. Installed delivery remains unknown.</p>
+      <ul>
+        <li><a href="https://github.com/guardtrellis/guardtrellis/blob/864ac38f1d9c05119594b3e6d141535c56693757/arms/cursor/README.md">Read the candidate integration notes ↗</a></li>
+        <li><a href="https://github.com/guardtrellis/guardtrellis/blob/864ac38f1d9c05119594b3e6d141535c56693757/docs/quickstart/cursor.md">Review the proposed quickstart ↗</a></li>
+        <li><a href="../privacy.html">Check policies and data handling</a></li>
+      </ul>
+      <div class="actions"><a class="btn primary" href="../preview.html">Register beta interest →</a><a class="more" href="../index.html#integrations">Compare tools</a></div>
+    </section>
+  </div>
+</div>
+</main>
+<footer class="wrap">
+  <div><a class="brand" href="../index.html"><img src="../assets/gt-mark.png" alt="" width="25" height="30">GuardTrellis</a>
+    <p>Open source · <a href="https://github.com/guardtrellis/guardtrellis/blob/main/LICENSE">Apache 2.0</a></p></div>
+  <nav aria-label="Footer">
+    <a href="../preview.html">Beta interest</a>
+    <a href="../privacy.html#support">Support</a>
+    <a href="https://github.com/guardtrellis/guardtrellis/security/advisories/new">Report a vulnerability</a>
+    <a href="https://pypi.org/project/guardtrellis/">PyPI</a>
+    <a href="#top">Back to top ↑</a>
+  </nav>
+</footer>
+</body>
+</html>

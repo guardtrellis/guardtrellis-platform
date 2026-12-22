@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Claude Code guardrails for prompts and tools | GuardTrellis</title>
+  <meta name="description" content="See the GuardTrellis preview for Claude Code. Review tested prompt blocks, masked Bash and Read results, setup options and failed-tool limits.">
+  <link rel="canonical" href="https://www.guardtrellis.com/integrations/claude-code.html">
+  <meta property="og:title" content="Claude Code guardrails for prompts and tools | GuardTrellis">
+  <meta property="og:description" content="See the GuardTrellis preview for Claude Code. Review tested prompt blocks, masked Bash and Read results, setup options and failed-tool limits.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://www.guardtrellis.com/integrations/claude-code.html">
+  <meta property="og:site_name" content="GuardTrellis">
+  <meta property="og:image" content="https://www.guardtrellis.com/assets/preview.png">
+  <meta property="og:image:alt" content="GuardTrellis local checks for AI coding agents">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#f3f2eb">
+  <link rel="icon" href="../assets/favicon.png">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <link rel="preload" as="font" type="font/woff2" href="../assets/fonts/ibm-plex-sans-condensed-latin-700-normal.woff2" crossorigin>
+  <link rel="stylesheet" href="../assets/site.css">
+  <script src="../assets/site.js" defer></script>
+</head>
+<body id="top">
+<a class="skip" href="#main">Skip to content</a>
+<header class="wrap">
+  <a class="brand" href="../index.html"><img src="../assets/gt-mark.png" alt="" width="32" height="38">GuardTrellis</a>
+  <nav aria-label="Main">
+      <a href="../index.html#integrations" aria-current="page">Integrations</a>
+      <a href="../sdk.html">Python SDK</a>
+      <a href="../privacy.html">Privacy</a>
+      <a href="../releases.html">Releases</a>
+      <a class="external" href="https://github.com/guardtrellis/guardtrellis">GitHub <span aria-hidden="true">↗</span></a>
+  </nav>
+</header>
+<main id="main">
+<section class="wrap doc-title">
+  <div>
+    <a class="crumb" href="../index.html#integrations">← All integrations</a>
+    <p class="eyebrow">0.3.0 · Integration preview</p>
+    <h1>Claude Code</h1>
+  </div>
+  <p class="intro">Block a recognised credential in a prompt or Bash call. Mask selected successful results before Claude Code sends them on to the model.</p>
+</section>
+<div class="wrap reading">
+  <aside class="sidebar">
+    <span class="state yes">Installed CLI trial</span>
+    <strong>CLI 2.1.335 · macOS arm64</strong>
+    <nav aria-label="On this page">
+      <a href="#scope">What we observed</a>
+      <a href="#setup">Setup and first check</a>
+      <a href="#remove">Removal</a>
+      <a href="#evidence">Evidence</a>
+    </nav>
+    <p class="note">Reviewed 22 December 2026<br>Candidate <a href="https://github.com/guardtrellis/guardtrellis/pull/148">864ac38 ↗</a></p>
+  </aside>
+  <div class="article">
+    <section id="scope">
+      <h2>What we observed</h2>
+      <ul>
+        <li>A clean prompt arrived at the recorder. A prompt containing a synthetic credential produced no model request. A corrected prompt arrived on the next invocation.</li>
+        <li>The harmless Bash control ran once. The marked command never produced its execution marker. The successful Read and Bash results reached the recorder without the credential.</li>
+        <li>With user hooks and the privacy policy, the sample email address did not reach the recorder. The local plugin and user hooks were tested separately.</li>
+      </ul>
+      <div class="notice warn"><strong>What remains exposed</strong>A failed Bash command sent its original error to the recorder together with a warning. Never rely on that warning to keep error text private. WebFetch, Grep, desktop and every MCP tool need their own evidence.</div>
+    </section>
+    <section id="setup">
+      <h2>Setup and first check</h2>
+      <p>Use a new scratch project. Select the direct user-hook route or the local plugin, never both. The plugin needs the binary at its default stable location. Use installed hooks on Windows.</p>
+      <div class="notice"><strong>For candidate testers only</strong>These commands require a verified 0.3.0 binary. Public installers are pending. Installing the published Python SDK will not add these hooks.</div>
+      <p>Inspect the proposed changes in the dry run before applying them. Start with the user scope.</p>
+      <div class="code"><pre><code>guardtrellis install claude-code --policy privacy --dry-run</code></pre></div>
+      <p>If the scope and command are correct, apply the same settings and inspect the setup report.</p>
+      <div class="code"><pre><code>guardtrellis install claude-code --policy privacy
+guardtrellis doctor</code></pre></div>
+      <p>For a privacy trial, choose the privacy policy at installation. Send a harmless sentence, then a fictional address such as <code>sam@example.org</code>. Expect the second prompt to be blocked. Retry with the address removed. Keep any real contact details out of the test.</p>
+    </section>
+    <section id="remove">
+      <h2>Removal</h2>
+      <p>Remove the user hooks before removing the binary. Close the current session and start a fresh one to check the result.</p>
+      <div class="code"><pre><code>guardtrellis uninstall claude-code</code></pre></div>
+      <p>These commands manage user hooks. If you picked the plugin instead, disable it in Claude Code and check the plugin list after restarting.</p>
+    </section>
+    <section id="evidence">
+      <h2>Evidence and next steps</h2>
+      <p>Each trial used fictional values and a local recorder in place of a model provider. Only the named CLI versions and actions were observed.</p>
+      <ul>
+        <li><a href="https://github.com/guardtrellis/guardtrellis/blob/864ac38f1d9c05119594b3e6d141535c56693757/arms/claude-code/README.md">Read the candidate integration notes ↗</a></li>
+        <li><a href="https://github.com/guardtrellis/guardtrellis/blob/864ac38f1d9c05119594b3e6d141535c56693757/docs/quickstart/claude-code.md">Review the proposed quickstart ↗</a></li>
+        <li><a href="../privacy.html">Check policies and data handling</a></li>
+      </ul>
+      <div class="actions"><a class="btn primary" href="../preview.html">Register beta interest →</a><a class="more" href="../index.html#integrations">Compare tools</a></div>
+    </section>
+  </div>
+</div>
+</main>
+<footer class="wrap">
+  <div><a class="brand" href="../index.html"><img src="../assets/gt-mark.png" alt="" width="25" height="30">GuardTrellis</a>
+    <p>Open source · <a href="https://github.com/guardtrellis/guardtrellis/blob/main/LICENSE">Apache 2.0</a></p></div>
+  <nav aria-label="Footer">
+    <a href="../preview.html">Beta interest</a>
+    <a href="../privacy.html#support">Support</a>
+    <a href="https://github.com/guardtrellis/guardtrellis/security/advisories/new">Report a vulnerability</a>
+    <a href="https://pypi.org/project/guardtrellis/">PyPI</a>
+    <a href="#top">Back to top ↑</a>
+  </nav>
+</footer>
+</body>
+</html>

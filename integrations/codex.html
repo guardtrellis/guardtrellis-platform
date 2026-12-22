@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GuardTrellis for Codex CLI and trusted hooks | GuardTrellis</title>
+  <meta name="description" content="Review the Codex CLI trial, the trust step for GuardTrellis hooks, tested shell actions, and limits on native reads, desktop sessions and hosted tools.">
+  <link rel="canonical" href="https://www.guardtrellis.com/integrations/codex.html">
+  <meta property="og:title" content="GuardTrellis for Codex CLI and trusted hooks | GuardTrellis">
+  <meta property="og:description" content="Review the Codex CLI trial, the trust step for GuardTrellis hooks, tested shell actions, and limits on native reads, desktop sessions and hosted tools.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://www.guardtrellis.com/integrations/codex.html">
+  <meta property="og:site_name" content="GuardTrellis">
+  <meta property="og:image" content="https://www.guardtrellis.com/assets/preview.png">
+  <meta property="og:image:alt" content="GuardTrellis local checks for AI coding agents">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#f3f2eb">
+  <link rel="icon" href="../assets/favicon.png">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <link rel="preload" as="font" type="font/woff2" href="../assets/fonts/ibm-plex-sans-condensed-latin-700-normal.woff2" crossorigin>
+  <link rel="stylesheet" href="../assets/site.css">
+  <script src="../assets/site.js" defer></script>
+</head>
+<body id="top">
+<a class="skip" href="#main">Skip to content</a>
+<header class="wrap">
+  <a class="brand" href="../index.html"><img src="../assets/gt-mark.png" alt="" width="32" height="38">GuardTrellis</a>
+  <nav aria-label="Main">
+      <a href="../index.html#integrations" aria-current="page">Integrations</a>
+      <a href="../sdk.html">Python SDK</a>
+      <a href="../privacy.html">Privacy</a>
+      <a href="../releases.html">Releases</a>
+      <a class="external" href="https://github.com/guardtrellis/guardtrellis">GitHub <span aria-hidden="true">↗</span></a>
+  </nav>
+</header>
+<main id="main">
+<section class="wrap doc-title">
+  <div>
+    <a class="crumb" href="../index.html#integrations">← All integrations</a>
+    <p class="eyebrow">0.3.0 · Integration preview</p>
+    <h1>Codex</h1>
+  </div>
+  <p class="intro">Codex needs your trust before it runs a user hook. With that trust, GuardTrellis can stop selected prompts and shell actions.</p>
+</section>
+<div class="wrap reading">
+  <aside class="sidebar">
+    <span class="state yes">Installed CLI trial</span>
+    <strong>CLI 0.173.0 and 0.177.4 · macOS arm64</strong>
+    <nav aria-label="On this page">
+      <a href="#scope">What we observed</a>
+      <a href="#setup">Setup and first check</a>
+      <a href="#remove">Removal</a>
+      <a href="#evidence">Evidence</a>
+    </nav>
+    <p class="note">Reviewed 22 December 2026<br>Candidate <a href="https://github.com/guardtrellis/guardtrellis/pull/148">864ac38 ↗</a></p>
+  </aside>
+  <div class="article">
+    <section id="scope">
+      <h2>What we observed</h2>
+      <ul>
+        <li>With trust supplied for the automated invocation, the control and corrected prompt arrived. The marked turn produced zero model requests.</li>
+        <li>The harmless shell action ran once and the denied one left no execution marker. The marked shell output was absent from the recorded follow-up.</li>
+        <li>When the working launcher was removed, the next trusted prompt produced no model request on either tested version.</li>
+      </ul>
+      <div class="notice warn"><strong>What remains exposed</strong>With untrusted hooks the marked prompt reached the recorder. Native file reads and hosted tools such as web search fall outside this claim. An automated CLI run does not verify the desktop app or your trust choices.</div>
+    </section>
+    <section id="setup">
+      <h2>Setup and first check</h2>
+      <p>Use a scratch project. Review the three user hooks in <code>/hooks</code> after installing. Check the command, location and policy before deciding whether to trust them. A successful setup check cannot confirm your trust decision.</p>
+      <div class="notice"><strong>For candidate testers only</strong>These commands require a verified 0.3.0 binary. Public installers are pending. Installing the published Python SDK will not add these hooks.</div>
+      <p>Inspect the proposed changes in the dry run before applying them. Start with the user scope.</p>
+      <div class="code"><pre><code>guardtrellis install codex --policy privacy --dry-run</code></pre></div>
+      <p>If the scope and command are correct, apply the same settings and inspect the setup report.</p>
+      <div class="code"><pre><code>guardtrellis install codex --policy privacy
+guardtrellis doctor</code></pre></div>
+      <p>Start a fresh session after review. In a controlled trial, compare a harmless prompt with one containing a fictional email under the privacy policy. Confirm the block and retry without the email. Recheck trust whenever the command changes.</p>
+    </section>
+    <section id="remove">
+      <h2>Removal</h2>
+      <p>Remove the user hooks before removing the binary. Close the current session and start a fresh one to check the result.</p>
+      <div class="code"><pre><code>guardtrellis uninstall codex</code></pre></div>
+      <p>After changes or removal, open the hook list again and check which entries remain. Review an updated command before allowing it.</p>
+    </section>
+    <section id="evidence">
+      <h2>Evidence and next steps</h2>
+      <p>Each trial used fictional values and a local recorder in place of a model provider. Only the named CLI versions and actions were observed.</p>
+      <ul>
+        <li><a href="https://github.com/guardtrellis/guardtrellis/blob/864ac38f1d9c05119594b3e6d141535c56693757/arms/codex/README.md">Read the candidate integration notes ↗</a></li>
+        <li><a href="https://github.com/guardtrellis/guardtrellis/blob/864ac38f1d9c05119594b3e6d141535c56693757/docs/quickstart/codex.md">Review the proposed quickstart ↗</a></li>
+        <li><a href="../privacy.html">Check policies and data handling</a></li>
+      </ul>
+      <div class="actions"><a class="btn primary" href="../preview.html">Register beta interest →</a><a class="more" href="../index.html#integrations">Compare tools</a></div>
+    </section>
+  </div>
+</div>
+</main>
+<footer class="wrap">
+  <div><a class="brand" href="../index.html"><img src="../assets/gt-mark.png" alt="" width="25" height="30">GuardTrellis</a>
+    <p>Open source · <a href="https://github.com/guardtrellis/guardtrellis/blob/main/LICENSE">Apache 2.0</a></p></div>
+  <nav aria-label="Footer">
+    <a href="../preview.html">Beta interest</a>
+    <a href="../privacy.html#support">Support</a>
+    <a href="https://github.com/guardtrellis/guardtrellis/security/advisories/new">Report a vulnerability</a>
+    <a href="https://pypi.org/project/guardtrellis/">PyPI</a>
+    <a href="#top">Back to top ↑</a>
+  </nav>
+</footer>
+</body>
+</html>

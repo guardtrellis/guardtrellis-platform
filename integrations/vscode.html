@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VS Code draft checks and local diagnostics | GuardTrellis</title>
+  <meta name="description" content="Review the GuardTrellis VS Code preview for local diagnostics, masked drafts and explicit copy. See tested limits for chat, remote workspaces and Copilot.">
+  <link rel="canonical" href="https://www.guardtrellis.com/integrations/vscode.html">
+  <meta property="og:title" content="VS Code draft checks and local diagnostics | GuardTrellis">
+  <meta property="og:description" content="Review the GuardTrellis VS Code preview for local diagnostics, masked drafts and explicit copy. See tested limits for chat, remote workspaces and Copilot.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://www.guardtrellis.com/integrations/vscode.html">
+  <meta property="og:site_name" content="GuardTrellis">
+  <meta property="og:image" content="https://www.guardtrellis.com/assets/preview.png">
+  <meta property="og:image:alt" content="GuardTrellis local checks for AI coding agents">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#f3f2eb">
+  <link rel="icon" href="../assets/favicon.png">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <link rel="preload" as="font" type="font/woff2" href="../assets/fonts/ibm-plex-sans-condensed-latin-700-normal.woff2" crossorigin>
+  <link rel="stylesheet" href="../assets/site.css">
+  <script src="../assets/site.js" defer></script>
+</head>
+<body id="top">
+<a class="skip" href="#main">Skip to content</a>
+<header class="wrap">
+  <a class="brand" href="../index.html"><img src="../assets/gt-mark.png" alt="" width="32" height="38">GuardTrellis</a>
+  <nav aria-label="Main">
+      <a href="../index.html#integrations" aria-current="page">Integrations</a>
+      <a href="../sdk.html">Python SDK</a>
+      <a href="../privacy.html">Privacy</a>
+      <a href="../releases.html">Releases</a>
+      <a class="external" href="https://github.com/guardtrellis/guardtrellis">GitHub <span aria-hidden="true">↗</span></a>
+  </nav>
+</header>
+<main id="main">
+<section class="wrap doc-title">
+  <div>
+    <a class="crumb" href="../index.html#integrations">← All integrations</a>
+    <p class="eyebrow">0.3.0 · Integration preview</p>
+    <h1>VS Code</h1>
+  </div>
+  <p class="intro">Check a selection or file, review a masked draft and decide what to copy. Diagnostics can flag a credential while you edit.</p>
+</section>
+<div class="wrap reading">
+  <aside class="sidebar">
+    <span class="state part">Editor only</span>
+    <strong>Desktop 1.148.0 · macOS arm64</strong>
+    <nav aria-label="On this page">
+      <a href="#scope">What we observed</a>
+      <a href="#setup">Preview a draft</a>
+      <a href="#hooks">Copilot hooks</a>
+      <a href="#remove">Removal</a>
+    </nav>
+    <p class="note">Reviewed 22 December 2026<br>Candidate <a href="https://github.com/guardtrellis/guardtrellis/pull/148">864ac38 ↗</a></p>
+  </aside>
+  <div class="article">
+    <section id="scope">
+      <h2>What we observed</h2>
+      <p>Seventeen desktop checks passed with the Apple silicon VSIX in a fresh local profile. The extension used its bundled GuardTrellis binary.</p>
+      <ul>
+        <li>The review showed only the selected text. The source stayed intact and the clipboard changed only on explicit copy.</li>
+        <li>Discarding a draft, editing its source or exceeding a check limit prevented reuse of stale results.</li>
+        <li>A diagnostic showed a finding code and location without displaying the credential. It cleared after the text was corrected.</li>
+      </ul>
+      <div class="notice warn"><strong>Outside coverage</strong>Diagnostics do not prevent edits. Native chat, completions, browser VS Code and remote workspaces are outside this trial.</div>
+    </section>
+    <section id="setup">
+      <h2>Preview a draft</h2>
+      <div class="notice"><strong>For candidate testers only</strong>Marketplace downloads are pending. Use a verified VSIX for your operating system and processor in a disposable local profile.</div>
+      <ol>
+        <li>Choose <strong>Install from VSIX</strong> in Extensions. Open a trusted local test folder and run <strong>GuardTrellis: Check Setup</strong>.</li>
+        <li>Select a fictional sentence such as <code>Send a summary to sam@example.org</code> and run <strong>GuardTrellis: Prepare Checked Draft</strong>.</li>
+        <li>Compare the masked email with the unchanged source. Choose <strong>Copy Checked Draft</strong> only after reviewing the whole result, or use <strong>Discard Checked Draft</strong>.</li>
+      </ol>
+      <p>If setup fails, open <strong>GuardTrellis: Show Setup Report</strong>. An incompatible or missing binary should withhold checked output. Do not copy the unchecked source as a workaround.</p>
+    </section>
+    <section id="hooks">
+      <h2>Copilot is separate</h2>
+      <p>Setting up <a href="copilot.html">Copilot hooks</a> changes a configuration file. Review the preview and scope before applying it. A shared file affects collaborators. An installed file alone tells you nothing about what a VS Code agent session delivered.</p>
+    </section>
+    <section id="remove">
+      <h2>Removal</h2>
+      <p>Use <strong>GuardTrellis: Remove Hooks</strong> first if you also want to disconnect Copilot. Review the intended scope. Removing the extension leaves those hooks and the stable binary in place.</p>
+      <div class="actions"><a class="btn primary" href="../preview.html">Register beta interest →</a><a class="more" href="https://github.com/guardtrellis/guardtrellis/blob/864ac38f1d9c05119594b3e6d141535c56693757/arms/vscode/README.md">Editor guide ↗</a></div>
+    </section>
+  </div>
+</div>
+</main>
+<footer class="wrap">
+  <div><a class="brand" href="../index.html"><img src="../assets/gt-mark.png" alt="" width="25" height="30">GuardTrellis</a>
+    <p>Open source · <a href="https://github.com/guardtrellis/guardtrellis/blob/main/LICENSE">Apache 2.0</a></p></div>
+  <nav aria-label="Footer">
+    <a href="../preview.html">Beta interest</a>
+    <a href="../privacy.html#support">Support</a>
+    <a href="https://github.com/guardtrellis/guardtrellis/security/advisories/new">Report a vulnerability</a>
+    <a href="https://pypi.org/project/guardtrellis/">PyPI</a>
+    <a href="#top">Back to top ↑</a>
+  </nav>
+</footer>
+</body>
+</html>

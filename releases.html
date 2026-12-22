@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Releases and migration notes | GuardTrellis</title>
+  <meta name="description" content="Find the published GuardTrellis Python SDK, follow the 0.3.0 platform review and plan a staged migration for agent hooks and the VS Code preview.">
+  <link rel="canonical" href="https://www.guardtrellis.com/releases.html">
+  <meta property="og:title" content="Releases and migration notes | GuardTrellis">
+  <meta property="og:description" content="Find the published GuardTrellis Python SDK, follow the 0.3.0 platform review and plan a staged migration for agent hooks and the VS Code preview.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://www.guardtrellis.com/releases.html">
+  <meta property="og:site_name" content="GuardTrellis">
+  <meta property="og:image" content="https://www.guardtrellis.com/assets/preview.png">
+  <meta property="og:image:alt" content="GuardTrellis local checks for AI coding agents">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#f3f2eb">
+  <link rel="icon" href="assets/favicon.png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/ibm-plex-sans-condensed-latin-700-normal.woff2" crossorigin>
+  <link rel="stylesheet" href="assets/site.css">
+  <script src="assets/site.js" defer></script>
+</head>
+<body id="top">
+<a class="skip" href="#main">Skip to content</a>
+<header class="wrap">
+  <a class="brand" href="index.html"><img src="assets/gt-mark.png" alt="" width="32" height="38">GuardTrellis</a>
+  <nav aria-label="Main">
+      <a href="index.html#integrations">Integrations</a>
+      <a href="sdk.html">Python SDK</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="releases.html" aria-current="page">Releases</a>
+      <a class="external" href="https://github.com/guardtrellis/guardtrellis">GitHub <span aria-hidden="true">↗</span></a>
+  </nav>
+</header>
+<main id="main">
+<section class="wrap doc-title">
+  <div>
+    <a class="crumb" href="index.html">← GuardTrellis</a>
+    <p class="eyebrow">Version history</p>
+    <h1>Releases</h1>
+  </div>
+  <p class="intro">Use the published SDK today. The platform candidate is still in review, with a separate decision for each agent and installation route.</p>
+</section>
+<div class="wrap reading">
+  <aside class="sidebar">
+    <span class="state yes">Last checked</span>
+    <strong>22 December 2026</strong>
+    <nav aria-label="On this page">
+      <a href="#available">Python SDK 0.2.1</a>
+      <a href="#preview">Platform 0.3.0</a>
+      <a href="#migrate">Migration checklist</a>
+      <a href="#faq">Common questions</a>
+    </nav>
+
+  </aside>
+  <div class="article">
+    <section id="available">
+      <h2>Python SDK 0.2.1</h2>
+      <p>The Python package is available on <a href="https://pypi.org/project/guardtrellis/0.2.1/">PyPI ↗</a>. This version includes an opt-in scanner for selected Stripe account-key formats. Review the supported shapes and limitations before enabling it.</p>
+      <p><a href="sdk.html">Try the SDK</a> · <a href="https://github.com/guardtrellis/guardtrellis/releases">Published releases ↗</a></p>
+    </section>
+    <section id="preview">
+      <h2>Platform 0.3.0</h2>
+      <p>The proposed update adds local agent hooks, setup diagnostics, an editor protocol and platform-specific packages. The current <a href="index.html#integrations">compatibility table</a> describes candidate behavior only.</p>
+      <div class="notice"><strong>Public installers pending</strong>The inspection builds do not establish a signed release or a store listing. No marketplace or package-manager install is offered here.</div>
+      <p><a href="https://github.com/guardtrellis/guardtrellis/pull/148">Follow the integration review ↗</a> · <a href="https://github.com/guardtrellis/guardtrellis-platform/blob/609d25b/tests/acceptance/runs/2026-12-22-pr148-macos.md">Read the installed trials ↗</a></p>
+    </section>
+    <section id="migrate">
+      <h2>Before changing versions</h2>
+      <ol>
+        <li>Keep your current SDK version pinned. Save fictional examples of the behavior your app depends on. Test the replacement in a fresh environment before updating your application.</li>
+        <li>For source installs, check which layout your chosen revision uses. The candidate moves the Python project and examples into <a href="https://github.com/guardtrellis/guardtrellis/tree/864ac38f1d9c05119594b3e6d141535c56693757/sdk"><code>sdk/</code> ↗</a>. A Git install from that layout needs <code>#subdirectory=sdk</code>.</li>
+        <li>Record the active integration and installation scope. Use a single hook route per host. Keep the earlier Cursor preview separate. Remove obsolete hooks through the original installer.</li>
+        <li>Once a verified package is available, check its version, run <code>guardtrellis doctor</code>, review trust and repeat a harmless control before any marked check. If versions disagree, keep the previous verified pair and report the issue.</li>
+      </ol>
+      <a class="more" href="https://github.com/guardtrellis/guardtrellis/blob/864ac38f1d9c05119594b3e6d141535c56693757/sdk/CHANGELOG.md">Read the candidate changelog ↗</a>
+    </section>
+    <section id="faq">
+      <h2>Common questions</h2>
+      <h3>Does installing the SDK enable my agents?</h3>
+      <p>No. An application has to invoke the SDK. Each agent hook or editor feature has its own setup.</p>
+      <h3>Does a successful setup report mean every prompt is safe?</h3>
+      <p>No. A configuration can be present while a host ignores it. Check the event, host version, trust decision and actual delivery.</p>
+      <h3>Can I use a team-wide policy?</h3>
+      <p>The candidate has local and managed configuration paths. A centrally hosted management service is outside this preview. <a href="preview.html">Describe a team trial</a> using only the available options.</p>
+    </section>
+  </div>
+</div>
+</main>
+<footer class="wrap">
+  <div><a class="brand" href="index.html"><img src="assets/gt-mark.png" alt="" width="25" height="30">GuardTrellis</a>
+    <p>Open source · <a href="https://github.com/guardtrellis/guardtrellis/blob/main/LICENSE">Apache 2.0</a></p></div>
+  <nav aria-label="Footer">
+    <a href="preview.html">Beta interest</a>
+    <a href="privacy.html#support">Support</a>
+    <a href="https://github.com/guardtrellis/guardtrellis/security/advisories/new">Report a vulnerability</a>
+    <a href="https://pypi.org/project/guardtrellis/">PyPI</a>
+    <a href="#top">Back to top ↑</a>
+  </nav>
+</footer>
+</body>
+</html>
