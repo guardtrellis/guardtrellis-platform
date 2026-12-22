@@ -60,9 +60,10 @@
       <ul>
         <li>A clean prompt arrived at the recorder. A prompt containing a synthetic credential produced no model request. A corrected prompt arrived on the next invocation.</li>
         <li>The harmless Bash control ran once. The marked command never produced its execution marker. The successful Read and Bash results reached the recorder without the credential.</li>
+        <li>With user hooks and one local MCP tool, GuardTrellis stopped a marked argument. For a successful call, the recorder received the surrounding text with the credential masked.</li>
         <li>With user hooks and the privacy policy, the sample email address did not reach the recorder. The local plugin and user hooks were tested separately.</li>
       </ul>
-      <div class="notice warn"><strong>What remains exposed</strong>A failed Bash command sent its original error to the recorder together with a warning. Never rely on that warning to keep error text private. WebFetch, Grep, desktop and every MCP tool need their own evidence.</div>
+      <div class="notice warn"><strong>What remains exposed</strong>On failed Bash and MCP calls, the original error reached the recorder despite a warning. Keep private data out of error messages. Other MCP tools, WebFetch, Grep and the desktop app need separate trials.</div>
     </section>
     <section id="setup">
       <h2>Setup and first check</h2>

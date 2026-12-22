@@ -61,6 +61,7 @@
         <li>User hooks and a shared project file each allowed the control to run once and prevented the marked Bash command from leaving an execution marker.</li>
         <li>The recorder received an ordinary tool result. A marked successful Bash result came back without the fabricated credential.</li>
         <li>The shared file was generated twice in one temporary home. A second home used the same file with its own bundle at the default path.</li>
+        <li>Both setups stopped a command when the pre-tool hook exited with an error. When the hook timed out, the command ran once.</li>
       </ul>
       <div class="notice warn"><strong>What remains exposed</strong>Both routes let the marked prompt reach the recorder. Failed tool errors can reach the model, and a timeout can let a call proceed. Copilot cloud and VS Code agent mode need independent trials.</div>
     </section>
