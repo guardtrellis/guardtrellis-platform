@@ -1,0 +1,162 @@
+{
+  "archive_vs_extension": [
+    {
+      "different_files": [],
+      "target": "darwin-arm64"
+    },
+    {
+      "different_files": [],
+      "target": "darwin-x64"
+    },
+    {
+      "different_files": [
+        "_internal/_sysconfigdata__linux_aarch64-linux-gnu.pyc",
+        "_internal/jsonschema-4.26.0.dist-info/RECORD",
+        "_internal/libgcc_s.so.1"
+      ],
+      "target": "linux-arm64"
+    },
+    {
+      "different_files": [
+        "_internal/_sysconfigdata__linux_x86_64-linux-gnu.pyc",
+        "_internal/jsonschema-4.26.0.dist-info/RECORD",
+        "_internal/libgcc_s.so.1"
+      ],
+      "target": "linux-x64"
+    },
+    {
+      "different_files": [],
+      "target": "windows-x64"
+    }
+  ],
+  "conformance_cases": 98,
+  "packages": [
+    {
+      "artifact": 17307295474,
+      "executable": "b70dca79de66931888e8a2616f66cdfde3e1d6735babb7e619a85476366ca042",
+      "files": 511,
+      "manifest": "ec16ba18ecfe5b8f24c12a600d3f5a14386501d1f1b1bb80ccfaa14d225a60de",
+      "run": 50480196748,
+      "sha256": "f9fbfbfc109532e10e92f4315c90b41e10992fb81b2469463e018bafe57b40df",
+      "target": "darwin-x64",
+      "type": "binary",
+      "workflow_digest": "sha256:3f65529f4a600596f664e09e04fa285616ac08c653c3bf86bbc7f3a6dd19bfeb"
+    },
+    {
+      "artifact": 17307110839,
+      "executable": "5dc6ee400adc1a81da5c7f1fcd5938917070ec1db6b588af80d82f589927e51b",
+      "files": 510,
+      "manifest": "e29f7b31124215bfcab7d129354e8e429f106e65b3d34bd2f1de5615b0a06797",
+      "run": 50480196748,
+      "sha256": "bcb1cba519c9ae7a06f64e02ac029517c2673bc0d3d152daad54d91f7ed5316f",
+      "target": "linux-x64",
+      "type": "binary",
+      "workflow_digest": "sha256:87e7178234a43ca8c77a11bc5e4c3eae280ca86eb9104213f6c90fdba58cf255"
+    },
+    {
+      "artifact": 17306950954,
+      "executable": "ec9f196f55fc3941581d3866bc90383f679331c2f8731b1c2543bfa0008281ab",
+      "files": 510,
+      "manifest": "96d1fbf2aa6926c290dfc1936f7dd7116a2778a980e402d4a5c57330e8e2ed2b",
+      "run": 50480196748,
+      "sha256": "4955a4422f33b625bc43709b727237dac78b88fea138d7d4e2b5d4e32b1f1774",
+      "target": "linux-arm64",
+      "type": "binary",
+      "workflow_digest": "sha256:90e9b3e55f08ae92cc8798241219fe166b9b6759b38b74f86cfe52cea1221978"
+    },
+    {
+      "artifact": 17306776377,
+      "executable": "115523b8f91ef2b0e175ce5a49b45160d55081001a566df1e5c9dad7cf4d3f3f",
+      "files": 529,
+      "manifest": "2d7f52f4334b8e8347b6294d33f59660bba19d7ab4a48abcc4faa1409974b357",
+      "run": 50480196748,
+      "sha256": "a4d0d3c595122ad33264cabe0ef8a71e0a52b654ecefc3415c7849ae360f3b4e",
+      "target": "windows-x64",
+      "type": "binary",
+      "workflow_digest": "sha256:c7e90fff2385de5ff6780a51a8bac9cb6a23a7d21e0b19aa097d737f8cf64e8b"
+    },
+    {
+      "artifact": 17306587418,
+      "executable": "fa6982110f0e6ee38ab4946352d8c0c8f2067d352d8a05a0393b03ee9d9659cf",
+      "files": 511,
+      "manifest": "25eb7c73578fd8b672663dad85754df36700872dca2806a13a1eaa1103a483c6",
+      "run": 50480196748,
+      "sha256": "13fb786181c7b81fce469f01200a101a79a1a18badb6ebe07a7ea05bc6534ad1",
+      "target": "darwin-arm64",
+      "type": "binary",
+      "workflow_digest": "sha256:e2ea396794aa1d966d3b58f47a1edbb7596918d4ff133a2265c703566fb5d601"
+    },
+    {
+      "artifact": 17307335414,
+      "components": 173,
+      "executable": "5dc6ee400adc1a81da5c7f1fcd5938917070ec1db6b588af80d82f589927e51b",
+      "files": 510,
+      "manifest": "63227c2059e1e96a116491f684d371bf13be098245159b58f96eb21c8adb3076",
+      "notices": "17d5a461f2c39b6311b7bc843234b104a8b9e953558ec39747c4d982c2b51ff2",
+      "publisher": "guardtrellis-publisher-placeholder",
+      "run": 50480196790,
+      "sha256": "4fdb7949c16924be10d637c4bc1961db6bd381e4b827287498c162c731db43f5",
+      "target": "linux-x64",
+      "type": "vsix",
+      "workflow_digest": "sha256:87705fd3d274fd00a2e06c585d8c488497620f914cf6f815273867d0cd46bf89"
+    },
+    {
+      "artifact": 17307065787,
+      "components": 173,
+      "executable": "fa6982110f0e6ee38ab4946352d8c0c8f2067d352d8a05a0393b03ee9d9659cf",
+      "files": 511,
+      "manifest": "25eb7c73578fd8b672663dad85754df36700872dca2806a13a1eaa1103a483c6",
+      "notices": "8d149e36c0c31d0c6ebca2b0839ec4e5d9f8c08dafd7e27752b9c6fcd6cd9a5c",
+      "publisher": "guardtrellis-publisher-placeholder",
+      "run": 50480196790,
+      "sha256": "38df17e970295aa83a924c2fde5ad727f686acf0f3604bd08d1e10066f4c9435",
+      "target": "darwin-arm64",
+      "type": "vsix",
+      "workflow_digest": "sha256:31285ecff33d584d92be524a7757a64fbf49c044447b628c4d43e1122a24cada"
+    },
+    {
+      "artifact": 17306647461,
+      "components": 173,
+      "executable": "ec9f196f55fc3941581d3866bc90383f679331c2f8731b1c2543bfa0008281ab",
+      "files": 510,
+      "manifest": "8177a14511120f50a764bff583c4fe28bfa1ee95e40779626c07277519b4a5df",
+      "notices": "17d5a461f2c39b6311b7bc843234b104a8b9e953558ec39747c4d982c2b51ff2",
+      "publisher": "guardtrellis-publisher-placeholder",
+      "run": 50480196790,
+      "sha256": "3bec3d41689b4a6b46f3258af19fef05217f4bc26d5b81610d5a6452312019f5",
+      "target": "linux-arm64",
+      "type": "vsix",
+      "workflow_digest": "sha256:4aabd19d0218c5fd8fa307cacbad8ec1dab7bcbb81110b14de090cb41dbb1969"
+    },
+    {
+      "artifact": 17306438785,
+      "components": 173,
+      "executable": "b70dca79de66931888e8a2616f66cdfde3e1d6735babb7e619a85476366ca042",
+      "files": 511,
+      "manifest": "ec16ba18ecfe5b8f24c12a600d3f5a14386501d1f1b1bb80ccfaa14d225a60de",
+      "notices": "8d149e36c0c31d0c6ebca2b0839ec4e5d9f8c08dafd7e27752b9c6fcd6cd9a5c",
+      "publisher": "guardtrellis-publisher-placeholder",
+      "run": 50480196790,
+      "sha256": "e5c1defb7a63d6116c55f5c9aa386179a998d07bb7b5f257cefb68b78d05c1fc",
+      "target": "darwin-x64",
+      "type": "vsix",
+      "workflow_digest": "sha256:f6e93a8ff12eac2636f36edda647c4bfbdcad5bb8471e8c19869174e0682f48f"
+    },
+    {
+      "artifact": 17305889848,
+      "components": 173,
+      "executable": "115523b8f91ef2b0e175ce5a49b45160d55081001a566df1e5c9dad7cf4d3f3f",
+      "files": 529,
+      "manifest": "2d7f52f4334b8e8347b6294d33f59660bba19d7ab4a48abcc4faa1409974b357",
+      "notices": "5023c0472c067180647ebc7a183d8ab8c6d925e7137099a2d7fc7fe8dd817b19",
+      "publisher": "guardtrellis-publisher-placeholder",
+      "run": 50480196790,
+      "sha256": "35ec876b41b6e2a027806a7c5c829926e75a588fe1f667c19de789888b8ef823",
+      "target": "windows-x64",
+      "type": "vsix",
+      "workflow_digest": "sha256:fa5325b3d43524389e5dad4745fa77b91bf357b629995570dcaf1157af682645"
+    }
+  ],
+  "product": "864ac38f1d9c05119594b3e6d141535c56693757",
+  "version": "0.3.0"
+}
