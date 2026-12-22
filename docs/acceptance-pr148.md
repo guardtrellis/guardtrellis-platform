@@ -20,6 +20,8 @@ Use the **Product** commit in the report when recording installed-app variants i
 
 ## 22 December 2026 review
 
+The [follow-up results](../tests/acceptance/runs/2026-12-22-pr148-boundaries.md) cover 106 installed variants in 27 of 36 cases on the original product. One failed. The Copilot setup dialog did not explain the client scope. Keep its result separate from the corrected extension. The installed and local case counts overlap.
+
 For the next candidate, use the [local first-use worksheet](../tools/first-use/README.md) to time the complete journey on each clean OS. Preserve failed attempts as well as successful blocks. This exercise is separate from running the catalogue.
 
 The [editor upgrade results](../tests/acceptance/runs/2026-12-22-pr148-macos.md#editor-upgrades) distinguish a bundled client from a configured CLI. The [local withdrawal exercise](../tools/recovery/README.md) uses a data-only fixture to check existing installs, fresh installs and exact pins. Neither exercise publishes anything.
