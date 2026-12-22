@@ -16,6 +16,8 @@ To test a committed local change before pushing, pass the repository path and re
 
 Open `../guardtrellis-pr148-checks/acceptance-reports/latest.md` or the dated report printed by the command even when it exits nonzero. **Local checks** reports the mapped checks for each case. **Commands** links the full suite logs and any additional failures. **Actual app** identifies journeys that still need evidence in the catalogue. [Report guide](spec/acceptance.md#run-after-each-change)
 
+Use the **Product** commit in the report when recording installed-app variants in `tests/acceptance/results.csv`. The **Catalogue** commit identifies the tests. The local overlay commit changes whenever the command runs. The report matches a product observation only when that commit is the single parent of a recognised overlay containing solely new catalogue files. It still rejects other tracked or untracked changes to the checkout and observations aged 30 days or more.
+
 ## Historical run on 4 December 2026
 
 The remaining sections reproduce the original baseline using its pinned candidate and harness. [PR #148](https://github.com/guardtrellis/guardtrellis/pull/148) · [Historical acceptance runner](https://github.com/guardtrellis/guardtrellis-platform/tree/adafac11c6c7dd05df60bab42760ddd76fd45fab)
