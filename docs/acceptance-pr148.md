@@ -18,6 +18,10 @@ Open `../guardtrellis-pr148-checks/acceptance-reports/latest.md` or the dated re
 
 Use the **Product** commit in the report when recording installed-app variants in `tests/acceptance/results.csv`. The **Catalogue** commit identifies the tests. The local overlay commit changes whenever the command runs. The report matches a product observation only when that commit is the single parent of a recognised overlay containing solely new catalogue files. It still rejects other tracked or untracked changes to the checkout and observations aged 30 days or more.
 
+## 22 December 2026 review
+
+The [macOS record](../tests/acceptance/runs/2026-12-22-pr148-macos.md) covers product `864ac38`, both Git versions tested, clean package installs and the installed CLI and editor observations. The rerun had 31 passing local case checks, zero failures, one incomplete case and 30 without a local check. The [ledger](../tests/acceptance/results.csv) distinguishes exposure disclosures from protection. Review the remaining variants before making a host-wide claim.
+
 ## Historical run on 4 December 2026
 
 The remaining sections reproduce the original baseline using its pinned candidate and harness. [PR #148](https://github.com/guardtrellis/guardtrellis/pull/148) · [Historical acceptance runner](https://github.com/guardtrellis/guardtrellis-platform/tree/adafac11c6c7dd05df60bab42760ddd76fd45fab)
