@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Register interest in the agent preview | GuardTrellis</title>
+  <meta name="description" content="Prepare a GuardTrellis beta interest request using only your tool, operating system and workflow. Review the public draft yourself before sharing it.">
+  <link rel="canonical" href="https://www.guardtrellis.com/preview.html">
+  <meta property="og:title" content="Register interest in the agent preview | GuardTrellis">
+  <meta property="og:description" content="Prepare a GuardTrellis beta interest request using only your tool, operating system and workflow. Review the public draft yourself before sharing it.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://www.guardtrellis.com/preview.html">
+  <meta property="og:site_name" content="GuardTrellis">
+  <meta property="og:image" content="https://www.guardtrellis.com/assets/preview.png">
+  <meta property="og:image:alt" content="GuardTrellis local checks for AI coding agents">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#f3f2eb">
+  <link rel="icon" href="assets/favicon.png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/ibm-plex-sans-condensed-latin-700-normal.woff2" crossorigin>
+  <link rel="stylesheet" href="assets/site.css">
+  <script src="assets/site.js" defer></script>
+</head>
+<body id="top">
+<a class="skip" href="#main">Skip to content</a>
+<header class="wrap">
+  <a class="brand" href="index.html"><img src="assets/gt-mark.png" alt="" width="32" height="38">GuardTrellis</a>
+  <nav aria-label="Main">
+      <a href="index.html#integrations">Integrations</a>
+      <a href="sdk.html">Python SDK</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="releases.html">Releases</a>
+      <a class="external" href="https://github.com/guardtrellis/guardtrellis">GitHub <span aria-hidden="true">↗</span></a>
+  </nav>
+</header>
+<main id="main">
+<section class="wrap doc-title">
+  <div>
+    <a class="crumb" href="index.html">← GuardTrellis</a>
+    <p class="eyebrow">Early access</p>
+    <h1>Test a workflow</h1>
+  </div>
+  <p class="intro">Pick one tool and one task you want to try. You can keep the draft locally or open it on GitHub for public review.</p>
+</section>
+<div class="wrap reading">
+  <aside class="sidebar">
+    <span class="state part">Invites pending</span>
+    <strong>Platform preview 0.3.0</strong>
+    <nav aria-label="On this page">
+      <a href="#interest-form">Choose your workflow</a>
+      <a href="#first">First trial</a>
+      <a href="#feedback">Report an outcome</a>
+    </nav>
+
+  </aside>
+  <div class="article">
+    <section id="interest-form">
+      <h2>Register interest</h2>
+      <p>You can volunteer as an individual or propose a team trial. This does not grant access or reserve a place. We will confirm supported versions and installation steps before inviting testers.</p>
+      <form id="pilot" class="pilot" hidden>
+        <div class="fields">
+          <label>Tool<select name="tool"><option>Claude Code</option><option>Codex CLI</option><option>GitHub Copilot CLI</option><option>Cursor</option><option>VS Code</option><option>Python SDK</option></select></label>
+          <label>Operating system<select name="os"><option>macOS (Apple silicon)</option><option>macOS (Intel)</option><option>Linux x64</option><option>Linux arm64</option><option>Windows x64</option></select></label>
+          <label>Trial type<select name="role"><option>Individual</option><option>Team or enterprise pilot</option></select></label>
+          <label>First workflow<select name="goal"><option>Install and remove</option><option>Prompt checks</option><option>Tool calls and results</option><option>Draft review</option><option>Deployment and support</option></select></label>
+        </div>
+        <h3>Your draft</h3>
+        <div class="code"><pre><code id="draft"></code></pre></div>
+        <div class="notice warn" id="public"><strong>GitHub issues are public</strong>Opening the draft sends the choices above to GitHub. Only submitting it there will post it with your GitHub profile. Leave out your email, company name, repository, prompts and credentials. To keep your interest private, copy the text and keep it locally.</div>
+        <a class="btn primary" id="interest" href="https://github.com/guardtrellis/guardtrellis/issues/new" aria-describedby="public">Review draft on GitHub ↗</a>
+      </form>
+      <noscript><p>Write down your tool, operating system and workflow. You can save that note locally or <a href="https://github.com/guardtrellis/guardtrellis/issues/new">open a public GitHub issue</a>. Do not include any personal or project details.</p></noscript>
+    </section>
+    <section id="first">
+      <h2>Your first trial</h2>
+      <p>Wait for a verified package for your system. Use a disposable project with synthetic values. Follow <a href="index.html#integrations">your tool’s guide</a> and time the route from download to the first observed check.</p>
+      <ol>
+        <li>Confirm a harmless prompt or tool action works once.</li>
+        <li>Use a fictional example in the same workflow. Separate what the interface says from whether a tool ran or a recipient saw the text. Record unknown outcomes as unknown.</li>
+        <li>Retry the clean action, restart the tool and verify removal when finished.</li>
+      </ol>
+    </section>
+    <section id="feedback">
+      <h2>Report an outcome</h2>
+      <p>Share versions, the policy, the action, elapsed time and the observed outcome using a fictional example. Leave out raw text, logs, paths and settings. Use a private report for a possible security issue.</p>
+      <a class="more" href="privacy.html#support">Choose a support route →</a>
+    </section>
+  </div>
+</div>
+</main>
+<footer class="wrap">
+  <div><a class="brand" href="index.html"><img src="assets/gt-mark.png" alt="" width="25" height="30">GuardTrellis</a>
+    <p>Open source · <a href="https://github.com/guardtrellis/guardtrellis/blob/main/LICENSE">Apache 2.0</a></p></div>
+  <nav aria-label="Footer">
+    <a href="preview.html">Beta interest</a>
+    <a href="privacy.html#support">Support</a>
+    <a href="https://github.com/guardtrellis/guardtrellis/security/advisories/new">Report a vulnerability</a>
+    <a href="https://pypi.org/project/guardtrellis/">PyPI</a>
+    <a href="#top">Back to top ↑</a>
+  </nav>
+</footer>
+</body>
+</html>

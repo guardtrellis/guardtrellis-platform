@@ -1,190 +1,160 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GuardTrellis | Open-source Python guardrails for AI apps</title>
-<meta name="description" content="Check prompts, model responses, retrieved text and proposed tool calls locally with GuardTrellis, an open-source Python SDK.">
-<meta property="og:title" content="GuardTrellis | Open-source Python guardrails for AI apps">
-<meta property="og:description" content="Check prompts, model responses, retrieved text and proposed tool calls locally with GuardTrellis, an open-source Python SDK.">
-<meta property="og:type" content="website">
-<link rel="icon" href="assets/favicon.png">
-<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;700&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
-<style>
-:root{--paper:#EFEDE6;--sheet:#FBFAF6;--ink:#121614;--body:#3B423E;--muted:#5B625E;--rule:#CFCBBE;--teal:#0A5F63;--stamp:#0E8F52;--amber:#8A5A00;--mono:'IBM Plex Mono',ui-monospace,monospace;--cond:'IBM Plex Sans Condensed','Arial Narrow',sans-serif}
-*{box-sizing:border-box}html{scroll-behavior:smooth}
-body{margin:0;background:var(--paper);color:var(--ink);font-family:'IBM Plex Sans',system-ui,sans-serif}
-a{color:var(--teal)}a:hover{color:#06393B}
-:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
-.wrap{max-width:1200px;margin:0 auto;padding:0 24px}
-header{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;padding:20px 0;border-bottom:2px solid var(--ink)}
-.brand{display:flex;align-items:center;gap:12px;color:var(--ink);text-decoration:none;font-family:var(--cond);font-weight:700;font-size:20px;letter-spacing:.06em;text-transform:uppercase}
-header nav{display:flex;flex-wrap:wrap;gap:24px;font-family:var(--mono);font-size:13px;text-transform:uppercase;letter-spacing:.08em}
-header nav a{color:var(--ink);text-decoration:none}header nav a:hover{text-decoration:underline}
-.kicker{margin:0;font-family:var(--mono);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
-.hero{display:flex;flex-wrap:wrap;gap:56px;align-items:center;padding:80px 0 72px}
-.hero>*{flex:1 1 440px;min-width:0}
-.copy{display:flex;flex-direction:column;gap:24px}
-h1{margin:0;font-family:var(--cond);font-weight:700;font-size:clamp(48px,7vw,78px);line-height:.98;text-transform:uppercase;letter-spacing:-.01em}
-h1 mark{background:var(--ink);color:var(--paper);padding:0 12px}
-.lead{margin:0;font-size:19px;line-height:1.6;color:var(--body);max-width:540px}
-.ctas{display:flex;flex-wrap:wrap;gap:14px}
-.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 24px;text-decoration:none;font-family:var(--mono);font-size:14px;text-transform:uppercase;letter-spacing:.08em}
-.btn.dark{background:var(--ink);color:var(--paper)}.btn.dark:hover{background:#2A302C;color:var(--paper)}
-.btn.line{border:2px solid var(--ink);color:var(--ink)}.btn.line:hover{background:var(--ink);color:var(--paper)}
-.small{margin:0;font-family:var(--mono);font-size:13px;color:var(--muted)}
-.file{background:var(--sheet);border:1px solid var(--rule);box-shadow:8px 8px 0 var(--ink);padding:30px;display:flex;flex-direction:column;gap:18px}
-.file .meta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding-bottom:14px;border-bottom:1px dashed #A9A498;font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
-.file h2{margin:0;font:inherit;color:var(--ink)}
-.decisions{list-style:none;padding:0;margin:0}
-.decisions li{display:grid;grid-template-columns:6rem 1fr;align-items:center;gap:20px;padding:16px 0;color:var(--body)}
-.decisions li+li{border-top:1px solid var(--rule)}
-.stamp{justify-self:start;min-width:5.6rem;padding:3px 8px;border:2px solid currentColor;color:var(--teal);font:700 18px/1.2 var(--cond);letter-spacing:.08em;text-align:center;transform:rotate(-3deg)}
-.block-stamp{color:#873C32}.reject-stamp{color:var(--amber)}
-.exhibit{margin:0;display:grid;grid-template-columns:6.5rem minmax(0,1fr);gap:12px 16px;align-items:baseline}
-.exhibit dt{font:500 12px/1.5 var(--mono);text-transform:uppercase;color:var(--muted)}
-.exhibit dd{margin:0;overflow-wrap:anywhere;line-height:1.55;color:var(--body)}
-.exhibit code{font-family:var(--mono);font-size:.92em}
-.found{background:#FCE9C4;color:var(--amber);padding:0 3px}
-.redacted{background:var(--ink);color:var(--paper);padding:1px 6px}
-section.block{padding:80px 0;border-top:2px solid var(--ink);display:flex;flex-direction:column;gap:32px}
-h2.title{margin:0;font-family:var(--cond);font-weight:700;font-size:clamp(36px,5vw,52px);line-height:1;text-transform:uppercase}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-.card{background:var(--sheet);border:1px solid var(--rule);padding:26px;display:flex;flex-direction:column;gap:12px}
-.card h3{margin:0 0 4px;padding-bottom:16px;border-bottom:1px dashed #A9A498;font:700 24px/1.2 var(--cond)}
-.card h3 span{margin-right:8px;font:500 14px/1.5 var(--mono);color:var(--muted)}
-.start{padding:52px;margin:0 0 80px;background:var(--ink);color:var(--paper);display:flex;flex-wrap:wrap;gap:40px;align-items:center}
-.start>div{flex:1 1 340px;min-width:0;display:flex;flex-direction:column;gap:16px}
-.start h2.title{font-size:44px}
-.start p{margin:0;font-size:17px;line-height:1.6;color:#C9CEC9}
-.start .links{display:flex;flex-wrap:wrap;gap:20px;font-family:var(--mono);font-size:14px}
-.start a{color:#7FE0B0}.start a:hover{color:#B5F2D3}
-pre{flex:1 1 460px;min-width:0;margin:0;overflow-x:auto;padding:24px;background:#0A0D0B;border:1px solid #2B322E;font-family:var(--mono);font-size:15px;line-height:1.8;color:#DDE3DE}
-pre .p{color:#7FE0B0;user-select:none}
-.split{display:flex;flex-wrap:wrap;gap:32px;align-items:flex-start}
-.split>*{flex:1 1 380px;min-width:0}
-.split p{margin:0;font-size:17px;line-height:1.65;color:var(--body)}
-.dev{position:relative;border:2px dashed var(--ink);padding:26px 26px 26px;display:flex;flex-direction:column;gap:12px;background:var(--sheet)}
-.dev .tag{align-self:flex-start;font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;background:var(--ink);color:var(--paper);padding:4px 10px}
-.dev p{font-size:16px}
-.covered{padding:56px 0 64px;border-top:2px solid var(--ink);display:flex;flex-wrap:wrap;gap:24px 48px;align-items:baseline}
-.covered h2{margin:0;flex:0 0 auto;font-family:var(--cond);font-weight:700;font-size:28px;text-transform:uppercase}
-.covered p{margin:0;flex:1 1 480px;font-size:17px;line-height:1.65;color:var(--body)}
-footer{display:flex;flex-wrap:wrap;gap:24px;justify-content:space-between;padding:26px 0 48px;border-top:2px solid var(--ink);font-family:var(--mono);font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:#4B524E}
-footer nav{display:flex;flex-wrap:wrap;gap:24px}
-@media (max-width:780px){.grid{grid-template-columns:1fr}}
-@media (max-width:640px){.hero{gap:36px;padding:48px 0}.file,.card,.start{padding:24px 20px}pre{white-space:pre-wrap;word-break:break-word;font-size:14px;padding:18px}.start h2.title{font-size:36px}.exhibit{grid-template-columns:1fr;gap:4px}.exhibit dd+dt{margin-top:8px}}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Local guardrails for AI coding agents | GuardTrellis</title>
+  <meta name="description" content="Compare local checks for Claude Code, Codex, Cursor, GitHub Copilot and VS Code. Try GuardTrellis for Python today and explore the agent preview.">
+  <link rel="canonical" href="https://www.guardtrellis.com/">
+  <meta property="og:title" content="Local guardrails for AI coding agents | GuardTrellis">
+  <meta property="og:description" content="Compare local checks for Claude Code, Codex, Cursor, GitHub Copilot and VS Code. Try GuardTrellis for Python today and explore the agent preview.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://www.guardtrellis.com/">
+  <meta property="og:site_name" content="GuardTrellis">
+  <meta property="og:image" content="https://www.guardtrellis.com/assets/preview.png">
+  <meta property="og:image:alt" content="GuardTrellis local checks for AI coding agents">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#f3f2eb">
+  <link rel="icon" href="assets/favicon.png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/ibm-plex-sans-condensed-latin-700-normal.woff2" crossorigin>
+  <link rel="stylesheet" href="assets/site.css">
+  <script src="assets/site.js" defer></script>
 </head>
-<body>
-<div class="wrap">
-<header>
-<a class="brand" href="#top"><img src="assets/gt-mark.png" alt="" width="30" height="35">GuardTrellis</a>
-<nav aria-label="Main">
-<a href="#use-cases">Use cases</a>
-<a href="#start">Get started</a>
-<a href="#integrations">Integrations</a>
-<a href="https://github.com/guardtrellis/guardtrellis" style="color:var(--teal)">GitHub ↗</a>
-</nav>
+<body id="top">
+<a class="skip" href="#main">Skip to content</a>
+<header class="wrap">
+  <a class="brand" href="index.html"><img src="assets/gt-mark.png" alt="" width="32" height="38">GuardTrellis</a>
+  <nav aria-label="Main">
+      <a href="index.html#integrations">Integrations</a>
+      <a href="sdk.html">Python SDK</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="releases.html">Releases</a>
+      <a class="external" href="https://github.com/guardtrellis/guardtrellis">GitHub <span aria-hidden="true">↗</span></a>
+  </nav>
 </header>
-
-<main id="top">
-<section class="hero">
-<div class="copy">
-<p class="kicker">Open-source Python SDK</p>
-<h1>Check what goes in. <br>Check what goes <mark>out.</mark></h1>
-<p class="lead">GuardTrellis adds local checks to your AI app. Keep supported secrets and personal data out of model inputs, validate responses before your app uses them, and check tool arguments before they run.</p>
-<div class="ctas"><a class="btn dark" href="#start">Install the Python SDK</a><a class="btn line" href="#use-cases">Explore use cases</a></div>
-<p class="small">Apache-2.0. Python 3.11–3.14. Checks run locally.</p>
-</div>
-
-<aside class="file" aria-labelledby="decision-title">
-<div class="meta"><h2 id="decision-title">Decision record</h2><span>Illustrative</span></div>
-<ul class="decisions">
-<li><strong class="stamp">REDACT</strong> Personal data</li>
-<li><strong class="stamp block-stamp">BLOCK</strong> A detected credential</li>
-<li><strong class="stamp reject-stamp">REJECT</strong> Invalid tool arguments</li>
-</ul>
-</aside>
+<main id="main">
+<section class="wrap hero" aria-labelledby="headline">
+  <div>
+    <p class="eyebrow"><span class="led"></span> Open source &nbsp;/&nbsp; Platform preview</p>
+    <h1 id="headline">Check what your<br class="wide"> AI agent <em>sees.</em></h1>
+    <p class="intro">GuardTrellis checks for secrets and personal data on your machine. See what your tools can block, mask or still send to a model.</p>
+    <div class="actions">
+      <a class="btn primary" href="#integrations">Find your tool <span aria-hidden="true">↓</span></a>
+      <a class="btn" href="sdk.html">Try the Python SDK</a>
+    </div>
+    <p class="note">SDK 0.2.1 is available. Agent integrations are in review.</p>
+  </div>
+  <div class="sample" id="use-cases">
+    <div class="paper">
+      <div class="line"><h2>Decision record</h2><span>Fixed examples</span></div>
+      <div class="choices" role="group" aria-label="Choose a sample" hidden>
+        <button type="button" aria-pressed="true" data-demo="0">Claude Code</button>
+        <button type="button" aria-pressed="false" data-demo="1">VS Code</button>
+        <button type="button" aria-pressed="false" data-demo="2">Copilot CLI</button>
+      </div>
+      <div id="sample-output" aria-live="polite" aria-atomic="true">
+        <p class="file-label">Claude Code · Prompt · Privacy</p>
+        <p class="payload">Send a summary to <mark>sam@example.org</mark></p>
+        <div class="route" aria-hidden="true"><span></span><img src="assets/gt-mark.png" alt="" width="22" height="26"><span></span></div>
+        <div class="verdict"><strong class="stamp">Block</strong><p>No prompt sent to the model.</p></div>
+        <p class="result">Privacy blocks a recognised email address before this prompt leaves Claude Code.</p>
+      </div>
+      <div class="line bottom"><a id="sample-guide" href="integrations/claude-code.html">Read the Claude Code guide →</a><span id="step">01 / 03</span></div>
+    </div>
+  </div>
 </section>
 
-<section class="block" id="use-cases" aria-labelledby="checks">
-<h2 class="title" id="checks">Use cases</h2>
-<div class="grid">
-<article class="card">
-<h3><span>01.</span> Keep personal data out of model inputs</h3>
-<dl class="exhibit">
-<dt>Support message</dt><dd>Send the summary to <span class="found">casey@example.org</span>.</dd>
-<dt>SDK check</dt><dd>The configured PII scanner redacts the email address.</dd>
-<dt>Model callback receives</dt><dd>Send the summary to <span class="redacted">[PII]</span>.</dd>
-</dl>
-</article>
-<article class="card">
-<h3><span>02.</span> Stop selected credentials from reaching the model</h3>
-<dl class="exhibit">
-<dt>Retrieved text</dt><dd>A setup note includes a credential in a supported format.</dd>
-<dt>SDK check</dt><dd>The configured secret check detects the credential and rejects the text.</dd>
-<dt>App action</dt><dd>The app leaves the rejected note out of the model’s context.</dd>
-</dl>
-</article>
-<article class="card">
-<h3><span>03.</span> Catch bad model output before your app uses it</h3>
-<dl class="exhibit">
-<dt>Model response</dt><dd>The complete response is <code>{"status":"ok"}</code>.</dd>
-<dt>SDK check</dt><dd>The app’s JSON schema requires a <code>summary</code> field. The response lacks it.</dd>
-<dt>App action</dt><dd>The app receives a validation failure and stops before handing the response to the next step.</dd>
-</dl>
-</article>
-<article class="card">
-<h3><span>04.</span> Validate tool arguments before execution</h3>
-<dl class="exhibit">
-<dt>Proposed call</dt><dd>The model proposes a search with <code>{"limit":"many"}</code>.</dd>
-<dt>SDK check</dt><dd>The tool schema requires an integer for <code>limit</code>. GuardTrellis rejects the call.</dd>
-<dt>App action</dt><dd>The app skips the tool call. It owns permissions and execution for every call that passes validation.</dd>
-</dl>
-</article>
-</div>
+<section id="integrations" class="wrap section">
+  <div class="section-heading">
+    <div><p class="eyebrow">01 &nbsp;/&nbsp; Compatibility</p><h2>Choose your tool</h2></div>
+    <p>Each tool exposes different actions. Select a guide to see the setup steps, tested behavior and gaps.</p>
+  </div>
+  <div class="filters" role="group" aria-label="Filter integrations" hidden>
+    <button type="button" aria-pressed="true" data-filter="all">All tools</button>
+    <button type="button" aria-pressed="false" data-filter="observed">Installed trials</button>
+    <button type="button" aria-pressed="false" data-filter="pending">Awaiting a trial</button>
+  </div>
+  <table class="matrix">
+    <caption>GuardTrellis 0.3.0 candidate · macOS arm64 · 22 December 2026</caption>
+    <thead><tr><th scope="col">Tool &amp; version</th><th scope="col">Can stop</th><th scope="col">Can mask</th><th scope="col">Outside coverage</th><th scope="col">Evidence</th></tr></thead>
+    <tbody>
+      <tr data-coverage="observed">
+        <th scope="row"><a href="integrations/claude-code.html">Claude Code <span aria-hidden="true">↗</span></a><small>CLI 2.1.335</small></th>
+        <td data-label="Can stop">Selected prompts and Bash calls</td><td data-label="Can mask">Read and successful Bash results</td>
+        <td data-label="Outside coverage">Failed tool errors</td><td data-label="Evidence"><span class="state yes">Tested</span></td>
+      </tr>
+      <tr data-coverage="observed">
+        <th scope="row"><a href="integrations/codex.html">Codex <span aria-hidden="true">↗</span></a><small>CLI 0.173.0 &amp; 0.177.4</small></th>
+        <td data-label="Can stop">Prompts and shell calls with trust</td><td data-label="Can mask">Protected shell results</td>
+        <td data-label="Outside coverage">Untrusted hooks, tool errors, native reads, hosted tools</td><td data-label="Evidence"><span class="state yes">Tested</span></td>
+      </tr>
+      <tr data-coverage="observed">
+        <th scope="row"><a href="integrations/copilot.html">GitHub Copilot <span aria-hidden="true">↗</span></a><small>CLI 1.0.119</small></th>
+        <td data-label="Can stop">Selected Bash calls</td><td data-label="Can mask">Successful Bash results</td>
+        <td data-label="Outside coverage">Prompts, tool errors, cloud sessions</td><td data-label="Evidence"><span class="state part">Partial</span></td>
+      </tr>
+      <tr data-coverage="pending">
+        <th scope="row"><a href="integrations/cursor.html">Cursor <span aria-hidden="true">↗</span></a><small>Hook contracts</small></th>
+        <td data-label="Can stop">Proposed prompt and tool checks</td><td data-label="Can mask">Proposed MCP results</td>
+        <td data-label="Outside coverage">File and Tab reads, shell output</td><td data-label="Evidence"><span class="state pending">Unverified</span></td>
+      </tr>
+      <tr data-coverage="observed">
+        <th scope="row"><a href="integrations/vscode.html">VS Code <span aria-hidden="true">↗</span></a><small>Desktop 1.148.0</small></th>
+        <td data-label="Can stop">Can withhold an unchecked draft</td><td data-label="Can mask">Drafts you review and copy</td>
+        <td data-label="Outside coverage">Chat, completions and edits</td><td data-label="Evidence"><span class="state part">Editor only</span></td>
+      </tr>
+    </tbody>
+  </table>
+  <p id="match-count" class="sr-only" role="status"></p>
+  <p class="note">“Tested” covers only the listed actions with synthetic data. CLI trials used a local model recorder. Cursor is awaiting an installed trial. <a href="https://github.com/guardtrellis/guardtrellis-platform/blob/609d25b/tests/acceptance/runs/2026-12-22-pr148-macos.md">Read the test results ↗</a></p>
 </section>
 
-<section class="start" id="start">
-<div>
-<h2 class="title">Get started</h2>
-<p>Install GuardTrellis in your Python environment and run the local example. You don’t need a model account or API key to try it.</p>
-<div class="links"><a href="https://github.com/guardtrellis/guardtrellis#quickstart">Run the quickstart →</a><a href="https://github.com/guardtrellis/guardtrellis/tree/main/examples">Browse the examples →</a></div>
-</div>
-<pre aria-label="Install command"><span class="p">$ </span>python -m pip install guardtrellis</pre>
+<section class="wrap section" id="how-it-works">
+  <div class="section-heading">
+    <div><p class="eyebrow">02 &nbsp;/&nbsp; How it works</p><h2>Where a check happens</h2></div>
+    <p>The host decides which events reach GuardTrellis and whether it honors a block or replacement.</p>
+  </div>
+  <ol class="process">
+    <li><h3>Before a prompt</h3><p>A supported hook can stop a recognised credential before the model receives the prompt. Copilot CLI prompts can pass through.</p></li>
+    <li><h3>Before a tool runs</h3><p>GuardTrellis checks the arguments the host provides. A denied shell command should leave no side effect.</p></li>
+    <li><h3>After a tool runs</h3><p>On supported paths the host can pass masked output to the model. The tool has already run. Error text may still get through.</p></li>
+  </ol>
+  <a class="more" href="privacy.html">Compare policies and local data storage →</a>
 </section>
 
-<section class="block" id="integrations">
-<h2 class="title">Integrations</h2>
-<div class="split">
-<p>Use the SDK with your own Python code. Examples are available for <a href="https://github.com/guardtrellis/guardtrellis/blob/main/examples/fastapi_app.py">FastAPI</a>, <a href="https://github.com/guardtrellis/guardtrellis/blob/main/examples/langgraph_app.py">LangGraph</a>, <a href="https://github.com/guardtrellis/guardtrellis/blob/main/examples/openai_app.py">OpenAI</a>, <a href="https://github.com/guardtrellis/guardtrellis/blob/main/examples/azure_openai_app.py">Azure OpenAI</a> and <a href="https://github.com/guardtrellis/guardtrellis/blob/main/examples/gemini_app.py">Gemini</a>.</p>
-<div class="dev">
-<span class="tag">In development for 0.3.0</span>
-<p>We’re making GuardTrellis easier to use from your editor or coding agent, without writing a Python integration. We’re building a VS Code extension, integrations for Claude Code, Codex, GitHub Copilot CLI and Cursor, and standalone installers. This work is still in review. What gets checked depends on the host. <a href="https://github.com/guardtrellis/guardtrellis/pull/148">Follow development on GitHub.</a></p>
-</div>
-</div>
+<section class="band" id="start">
+  <div class="wrap split">
+    <div><p class="eyebrow">03 &nbsp;/&nbsp; Available now</p><h2>Build with Python</h2>
+      <p>Run a local check without a model account or an API key. Choose which inputs, responses and tool arguments your app checks.</p>
+      <a href="sdk.html">Run the quickstart →</a>
+    </div>
+    <div>
+      <div class="code"><pre><code>python -m pip install guardtrellis==0.2.1</code></pre></div>
+      <p class="note">Python 3.11–3.14 · Apache 2.0 · Installs the SDK only</p>
+    </div>
+  </div>
 </section>
 
-<section class="covered" aria-labelledby="covered-title">
-<h2 id="covered-title">Know what’s covered</h2>
-<p>GuardTrellis checks only what you pass to it, using the policies you configure. Detectors can miss sensitive content or flag harmless text. Use the SDK alongside your app’s access controls.</p>
+<section class="wrap section end">
+  <div class="section-heading">
+    <div><p class="eyebrow">04 &nbsp;/&nbsp; Early access</p><h2>Help test an integration</h2></div>
+    <div><p>Tell us which tool and operating system you want to try. Beta invitations are pending. Keep all examples fictional.</p>
+      <div class="actions"><a class="btn primary" href="preview.html">Register interest →</a><a class="more" href="https://github.com/guardtrellis/guardtrellis/pull/148">Follow the review ↗</a></div>
+    </div>
+  </div>
 </section>
 </main>
-
-<footer>
-<span>GuardTrellis</span>
-<nav aria-label="Footer">
-<a href="https://pypi.org/project/guardtrellis/">PyPI</a>
-<a href="https://github.com/guardtrellis/guardtrellis">GitHub</a>
-<a href="https://github.com/guardtrellis/guardtrellis/blob/main/CHANGELOG.md">Release notes</a>
-<a href="https://github.com/guardtrellis/guardtrellis/blob/main/LICENSE">Apache-2.0</a>
-</nav>
+<footer class="wrap">
+  <div><a class="brand" href="index.html"><img src="assets/gt-mark.png" alt="" width="25" height="30">GuardTrellis</a>
+    <p>Open source · <a href="https://github.com/guardtrellis/guardtrellis/blob/main/LICENSE">Apache 2.0</a></p></div>
+  <nav aria-label="Footer">
+    <a href="preview.html">Beta interest</a>
+    <a href="privacy.html#support">Support</a>
+    <a href="https://github.com/guardtrellis/guardtrellis/security/advisories/new">Report a vulnerability</a>
+    <a href="https://pypi.org/project/guardtrellis/">PyPI</a>
+    <a href="#top">Back to top ↑</a>
+  </nav>
 </footer>
-</div>
 </body>
 </html>

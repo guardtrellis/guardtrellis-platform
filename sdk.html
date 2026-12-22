@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Python SDK quickstart for local AI safety checks | GuardTrellis</title>
+  <meta name="description" content="Install GuardTrellis 0.2.1 and run a local Python example that masks a fictional email address. No API key or model account required.">
+  <link rel="canonical" href="https://www.guardtrellis.com/sdk.html">
+  <meta property="og:title" content="Python SDK quickstart for local AI safety checks | GuardTrellis">
+  <meta property="og:description" content="Install GuardTrellis 0.2.1 and run a local Python example that masks a fictional email address. No API key or model account required.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://www.guardtrellis.com/sdk.html">
+  <meta property="og:site_name" content="GuardTrellis">
+  <meta property="og:image" content="https://www.guardtrellis.com/assets/preview.png">
+  <meta property="og:image:alt" content="GuardTrellis local checks for AI coding agents">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#f3f2eb">
+  <link rel="icon" href="assets/favicon.png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/ibm-plex-sans-condensed-latin-700-normal.woff2" crossorigin>
+  <link rel="stylesheet" href="assets/site.css">
+  <script src="assets/site.js" defer></script>
+</head>
+<body id="top">
+<a class="skip" href="#main">Skip to content</a>
+<header class="wrap">
+  <a class="brand" href="index.html"><img src="assets/gt-mark.png" alt="" width="32" height="38">GuardTrellis</a>
+  <nav aria-label="Main">
+      <a href="index.html#integrations">Integrations</a>
+      <a href="sdk.html" aria-current="page">Python SDK</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="releases.html">Releases</a>
+      <a class="external" href="https://github.com/guardtrellis/guardtrellis">GitHub <span aria-hidden="true">↗</span></a>
+  </nav>
+</header>
+<main id="main">
+<section class="wrap doc-title">
+  <div>
+    <a class="crumb" href="index.html">← GuardTrellis</a>
+    <p class="eyebrow">Python 3.11–3.14 · Apache 2.0</p>
+    <h1>Python SDK</h1>
+  </div>
+  <p class="intro">Mask an email address before it reaches a callback. This quickstart runs locally without a model or API key.</p>
+</section>
+<div class="wrap reading">
+  <aside class="sidebar">
+    <span class="state yes">Available on PyPI</span>
+    <strong>GuardTrellis 0.2.1</strong>
+    <nav aria-label="On this page">
+      <a href="#install">Install</a>
+      <a href="#local">Run a local check</a>
+      <a href="#use">Use it in your app</a>
+      <a href="#next">Upgrades and removal</a>
+    </nav>
+
+  </aside>
+  <div class="article">
+    <section id="install">
+      <h2>Install the SDK</h2>
+      <p>Choose your system and use a fresh virtual environment. These commands install the Python library. The <a href="index.html#integrations">agent preview</a> has a separate setup.</p>
+      <div class="filters" role="group" aria-label="Operating system" hidden>
+        <button type="button" data-platform="mac" aria-pressed="true">macOS</button><button type="button" data-platform="linux" aria-pressed="false">Linux</button><button type="button" data-platform="windows" aria-pressed="false">Windows</button>
+      </div>
+      <div data-commands="mac"><h3>macOS</h3><div class="code"><pre><code>python3 -m venv .venv
+.venv/bin/python -m pip install guardtrellis==0.2.1</code></pre></div></div>
+      <div data-commands="linux"><h3>Linux</h3><div class="code"><pre><code>python3 -m venv .venv
+.venv/bin/python -m pip install guardtrellis==0.2.1</code></pre></div></div>
+      <div data-commands="windows"><h3>Windows PowerShell</h3><div class="code"><pre><code>py -3 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install guardtrellis==0.2.1</code></pre></div></div>
+    </section>
+    <section id="local">
+      <h2>Run a local check</h2>
+      <p>Save this as <code>check_sample.py</code>. The callback returns the checked text unchanged so you can see exactly what it received.</p>
+      <div class="code"><pre><code>from guardtrellis import Guard, PIIScanner, SecretScanner
+
+check = Guard(input_scanners=[SecretScanner(), PIIScanner()])
+result = check.run("Contact sam@example.org", lambda text: text)
+print(result.require_text())</code></pre></div>
+      <p>Run the file with the interpreter you used to install the SDK.</p>
+      <div data-commands="mac"><div class="code"><pre><code>.venv/bin/python check_sample.py</code></pre></div></div>
+      <div data-commands="linux"><div class="code"><pre><code>.venv/bin/python check_sample.py</code></pre></div></div>
+      <div data-commands="windows"><div class="code"><pre><code>.\.venv\Scripts\python.exe check_sample.py</code></pre></div></div>
+      <div class="notice"><strong>Expected output</strong><code>Contact [PII]</code></div>
+    </section>
+    <section id="use">
+      <h2>Use it in your app</h2>
+      <p>The example explicitly enables secret and personal-data scanners for input. An empty <code>Guard()</code> does not automatically add them. Decide how your app should handle a block before connecting a real provider. A scanner can miss a value or flag harmless text.</p>
+      <p>Use output scanners to review the complete response before returning it. Check proposed tools against an allowed name and schema, then enforce authorization in your application.</p>
+      <p>Explore the <a href="https://github.com/guardtrellis/guardtrellis#quickstart">SDK reference ↗</a> or try examples for <a href="https://github.com/guardtrellis/guardtrellis/blob/main/examples/fastapi_app.py">FastAPI</a>, <a href="https://github.com/guardtrellis/guardtrellis/blob/main/examples/openai_app.py">OpenAI</a>, <a href="https://github.com/guardtrellis/guardtrellis/blob/main/examples/azure_openai_app.py">Azure OpenAI</a> and <a href="https://github.com/guardtrellis/guardtrellis/blob/main/examples/gemini_app.py">Gemini</a>.</p>
+    </section>
+    <section id="next">
+      <h2>Upgrades and removal</h2>
+      <p>Review the <a href="releases.html">version notes</a> and run your own fixtures before changing the pin. To remove this copy, use the same virtual environment’s Python with <code>-m pip uninstall guardtrellis</code>.</p>
+      <div class="actions"><a class="btn primary" href="https://pypi.org/project/guardtrellis/0.2.1/">View on PyPI ↗</a><a class="more" href="privacy.html">Read about privacy</a></div>
+    </section>
+  </div>
+</div>
+</main>
+<footer class="wrap">
+  <div><a class="brand" href="index.html"><img src="assets/gt-mark.png" alt="" width="25" height="30">GuardTrellis</a>
+    <p>Open source · <a href="https://github.com/guardtrellis/guardtrellis/blob/main/LICENSE">Apache 2.0</a></p></div>
+  <nav aria-label="Footer">
+    <a href="preview.html">Beta interest</a>
+    <a href="privacy.html#support">Support</a>
+    <a href="https://github.com/guardtrellis/guardtrellis/security/advisories/new">Report a vulnerability</a>
+    <a href="https://pypi.org/project/guardtrellis/">PyPI</a>
+    <a href="#top">Back to top ↑</a>
+  </nav>
+</footer>
+</body>
+</html>
