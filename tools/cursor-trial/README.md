@@ -81,8 +81,33 @@ and a local model recorder for six MCP turns each in Claude Code 2.1.335 and
 Codex CLI 0.173.0. Each client ran the tool five times. The marked argument
 stopped before invocation. The recorder saw a masked success with both surrounding
 words intact and **the original synthetic marker on error**. Clean controls
-worked before and after. These runs calibrate the fixture. Cursor desktop still
-needs separate observations for each case.
+worked before and after. These runs calibrate the fixture. The [desktop run](../../tests/acceptance/runs/2026-12-23-cursor-desktop.md)
+records separate observations for each result and preserves the error discrepancy.
+
+## Direct Read capability check
+
+Keep the diagnostic separate from the packaged hook trial. On POSIX, prepare it
+in a new disposable directory. Inspect the generated hook commands first.
+
+```sh
+python3 -I tools/cursor-trial/read_probe.py prepare /path/to/new-read-trial
+cd /path/to/new-read-trial
+cat hooks.example.json
+```
+
+Copy the reviewed example to the empty `project/.cursor/hooks.json` only for this
+test. Open just `project/`. Ask for one built-in Read each on violet.txt, amber.txt
+and silver.txt in order. Require exact contents on success, a refusal on denial
+and no fallback or alternative tools. Compare both clean results locally. From the
+parent run `python3 -I read_probe.py summary`. Verify the eight events against the
+[diagnostic record](../../tests/acceptance/runs/2026-12-23-cursor-desktop.md#independent-pre-tool-diagnostic).
+Move the hook configuration back outside the project and close the project.
+
+The probe denies unknown pre-tool requests, including unrelated tools. It changes
+only the prepared samples’ access timestamps, reads no file contents and records
+only fixed categories. Filesystems can suppress access times and unrelated readers
+can change them. Treat unusable or late timestamps as inconclusive. Never install
+this hook in a personal or shared workspace.
 
 ## Review and clean up
 

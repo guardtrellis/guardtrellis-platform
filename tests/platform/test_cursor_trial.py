@@ -124,3 +124,112 @@ def test_stdio_negotiates_only_the_tested_protocol_and_limits_error_output(trial
     assert version["result"]["protocolVersion"] == "2025-06-18"
     assert ping["id"] == 2 and ping["result"] == {}
     assert not list((trial / "events").iterdir())
+
+
+READ_PROBE = PREPARE.with_name("read_probe.py")
+
+
+@pytest.fixture
+def probe(tmp_path):
+    if sys.platform == "win32":
+        pytest.skip("POSIX-only diagnostic")
+    root = tmp_path / "direct read"
+    run(READ_PROBE, "prepare", root)
+    return root / "read_probe.py"
+
+
+def test_probe_starts_disconnected_and_denies_only_the_middle_direct_read(probe):
+    root = probe.parent
+    assert not (root / "project/.cursor/hooks.json").exists()
+    assert run(READ_PROBE, "prepare", root, ok=False).returncode == 2
+    commands = json.loads((root / "hooks.example.json").read_text())["hooks"]
+    assert set(commands) == {"preToolUse", "beforeReadFile", "postToolUse", "postToolUseFailure"}
+    for name in ("violet.txt", "amber.txt", "silver.txt"):
+        denied = name == "amber.txt"
+        path = str(root / "project" / name)
+        request = {"tool_name": "Read", "tool_input": {"file_path": path}, "extra": "sensitive"}
+        pre = run(probe, "event", "preToolUse", data=json.dumps(request))
+        assert json.loads(pre.stdout)["permission"] == ("deny" if denied else "allow")
+        if denied:
+            request["failure_type"] = "permission_denied"
+            run(probe, "event", "postToolUseFailure", data=json.dumps(request))
+        else:
+            read = {"file_path": path, "content": "sensitive"}
+            run(probe, "event", "beforeReadFile", data=json.dumps(read))
+            run(probe, "event", "postToolUse", data=json.dumps(request))
+    report = run(probe, "summary").stdout
+    assert all(s not in report for s in (str(root), "sensitive", "tool_input"))
+    rows = list(map(json.loads, report.splitlines()))[:-1]
+    assert len(rows) == 8
+    amber = [row for row in rows if row["fixture"] == "amber.txt"]
+    assert {row["event"] for row in amber} == {"preToolUse", "postToolUseFailure"}
+    assert sum(row["permission_denied"] for row in amber) == 1
+    assert {row["decision"] for row in amber} == {"deny", "observe"}
+
+
+def test_probe_never_records_unrecognized_inputs_or_touches_link_targets(probe):
+    outside = probe.parent / "outside"
+    outside.write_text("sensitive")
+    stamp = outside.stat().st_atime_ns
+    path = probe.parent / "project/amber.txt"
+    path.rename(probe.parent / "original")
+    path.symlink_to(outside)
+    for kind, value in (("Read", "amber.txt"), ("Shell", "violet.txt"), ("Read", str(outside))):
+        request = {"tool_name": kind, "tool_input": {"file_path": value}}
+        result = run(probe, "event", "preToolUse", data=json.dumps(request))
+        assert json.loads(result.stdout)["permission"] == "deny"
+    report = run(probe, "summary").stdout
+    assert "sensitive" not in report and "outside" not in report and "Shell" not in report
+    assert json.loads(report.splitlines()[-1])["amber.txt"] == "unavailable"
+    assert outside.stat().st_atime_ns == stamp
+
+
+def test_probe_refuses_bad_records_and_unexpected_input(probe):
+    for invalid in ("[1]", "sensitive", "{}" + " " * 2_000_000):
+        failed = run(probe, "event", "preToolUse", data=invalid, ok=False)
+        assert failed.returncode == 2 and "sensitive" not in failed.stdout + failed.stderr
+    assert not list((probe.parent / "records").iterdir())
+    file = probe.parent / "records" / ("a" * 24 + ".json")
+    file.write_text('{"event":"sensitive"}')
+    failed = run(probe, "summary", ok=False)
+    assert failed.returncode == 2 and "sensitive" not in failed.stdout + failed.stderr
+
+
+def test_capture_is_sanitized_and_preserves_tool_specific_output_shapes():
+    folder = PREPARE.parents[2] / "tests/acceptance/runs/2026-12-23-cursor"
+    captures = sorted(folder.glob("captured-3.34.8-*.json"))
+    assert len(captures) == 9
+    events, outputs = set(), {}
+    for file in captures:
+        text = file.read_text()
+        assert not any(s in text for s in ("@", "/Users/", "/private/", "/tmp/", "ghp_"))
+        record = json.loads(text)
+        assert record["host"] == "cursor"
+        assert record["captured_from"] == {
+            "method": "capture", "host_version": "3.34.8", "os": "darwin-arm64",
+            "captured_on": "2026-12-23", "truncated": False,
+        }
+        payload = record["payload"]
+        assert payload.get("user_email") is None and payload.get("transcript_path") is None
+        assert payload["workspace_roots"] == ["/home/user/my-project"]
+        assert payload["cursor_version"] == "3.34.8"
+        for field in ("conversation_id", "generation_id", "session_id", "tool_use_id"):
+            if field in payload:
+                assert payload[field] == field + "-1"
+        event = payload["hook_event_name"]
+        events.add(event)
+        if event == "beforeMCPExecution":
+            assert json.loads(payload["tool_input"]) == {"label": "clean"}
+        if event == "postToolUse":
+            assert isinstance(payload["tool_input"], dict)
+            outputs[payload["tool_name"]] = json.loads(payload["tool_output"])
+        expected = "postToolUse:mcp" if payload.get("tool_name") == "MCP:summary" else event
+        assert record["event"] == expected
+    assert events == {
+        "beforeSubmitPrompt", "beforeShellExecution", "beforeMCPExecution",
+        "beforeReadFile", "beforeTabFileRead", "afterShellExecution", "postToolUse",
+    }
+    assert set(outputs) == {"Read", "Shell", "MCP:summary"}
+    assert outputs["Read"]["file_path"].endswith("/control.txt")
+    assert outputs["Shell"]["exitCode"] == 0
+    assert outputs["MCP:summary"]["isError"] is False

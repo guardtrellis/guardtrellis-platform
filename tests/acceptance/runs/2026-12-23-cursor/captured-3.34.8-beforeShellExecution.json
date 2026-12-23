@@ -1,0 +1,28 @@
+{
+  "captured_from": {
+    "method": "capture",
+    "host_version": "3.34.8",
+    "os": "darwin-arm64",
+    "captured_on": "2026-12-23",
+    "truncated": false
+  },
+  "host": "cursor",
+  "event": "beforeShellExecution",
+  "payload": {
+    "conversation_id": "conversation_id-1",
+    "generation_id": "generation_id-1",
+    "model": "example",
+    "command": "python3 -I ../trial.py shell clean",
+    "cwd": "/home/user/my-project",
+    "sandbox": true,
+    "tool_use_id": "tool_use_id-1",
+    "session_id": "session_id-1",
+    "hook_event_name": "beforeShellExecution",
+    "cursor_version": "3.34.8",
+    "workspace_roots": [
+      "/home/user/my-project"
+    ],
+    "user_email": null,
+    "transcript_path": null
+  }
+}

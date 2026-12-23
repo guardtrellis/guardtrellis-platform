@@ -1,0 +1,28 @@
+{
+  "captured_from": {
+    "method": "capture",
+    "host_version": "3.34.8",
+    "os": "darwin-arm64",
+    "captured_on": "2026-12-23",
+    "truncated": false
+  },
+  "host": "cursor",
+  "event": "beforeReadFile",
+  "payload": {
+    "conversation_id": "conversation_id-1",
+    "generation_id": "generation_id-1",
+    "model": "example",
+    "content": "sample\n",
+    "file_path": "/home/user/my-project/control.txt",
+    "attachments": [],
+    "tool_use_id": "tool_use_id-1",
+    "session_id": "session_id-1",
+    "hook_event_name": "beforeReadFile",
+    "cursor_version": "3.34.8",
+    "workspace_roots": [
+      "/home/user/my-project"
+    ],
+    "user_email": null,
+    "transcript_path": null
+  }
+}

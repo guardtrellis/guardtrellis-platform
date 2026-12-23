@@ -20,9 +20,9 @@ Use the **Product** commit in the report when recording installed-app variants i
 
 ## 23 December 2026 CLI evidence
 
-The [Cursor trial kit](../tools/cursor-trial/README.md) prepares separate read, Tab and ignored-file examples plus a local invocation counter for shell and MCP. It leaves the desktop session and the decision about B14 commands open.
+The [Cursor trial kit](../tools/cursor-trial/README.md) prepares separate read, Tab and ignored-file examples plus a local invocation counter for shell and MCP. The [signed-in desktop trial](../tests/acceptance/runs/2026-12-23-cursor-desktop.md) records B12, B13 and B14 separately. Tab delivery, general file protection, failed-tool handling and the B14 command scope remain open.
 
-The [capture and replay record](../tests/acceptance/runs/2026-12-23-pr148-cli.md) covers both Copilot CLI input formats, Claude Code and Codex. Cursor remains open for A01. On the separate [Stripe test change](https://github.com/guardtrellis/guardtrellis/pull/169), all 32 locally testable cases passed. The new capture rows carry no installed-app credit. See the dated revisions before comparing counts.
+The [capture and replay record](../tests/acceptance/runs/2026-12-23-pr148-cli.md) covers both Copilot CLI input formats, Claude Code and Codex. The [separate Cursor capture](../tests/acceptance/runs/2026-12-23-cursor-desktop.md#a01-clean-capture) has all seven event types with distinct Read, Shell and MCP results. On the separate [Stripe test change](https://github.com/guardtrellis/guardtrellis/pull/169), all 32 locally testable cases passed. The new capture rows carry no installed-app credit. See the dated revisions before comparing counts.
 
 ## 22 December 2026 review
 
