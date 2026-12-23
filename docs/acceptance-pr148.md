@@ -18,6 +18,10 @@ Open `../guardtrellis-pr148-checks/acceptance-reports/latest.md` or the dated re
 
 Use the **Product** commit in the report when recording installed-app variants in `tests/acceptance/results.csv`. The **Catalogue** commit identifies the tests. The local overlay commit changes whenever the command runs. The report matches a product observation only when that commit is the single parent of a recognised overlay containing solely new catalogue files. It still rejects other tracked or untracked changes to the checkout and observations aged 30 days or more.
 
+## 23 December 2026 CLI evidence
+
+The [capture and replay record](../tests/acceptance/runs/2026-12-23-pr148-cli.md) covers both Copilot CLI input formats, Claude Code and Codex. Cursor remains open for A01. On the separate [Stripe test change](https://github.com/guardtrellis/guardtrellis/pull/169), all 32 locally testable cases passed. The new capture rows carry no installed-app credit. See the dated revisions before comparing counts.
+
 ## 22 December 2026 review
 
 The [follow-up results](../tests/acceptance/runs/2026-12-22-pr148-boundaries.md) cover 106 installed variants in 27 of 36 cases on the original product. One failed. The Copilot setup dialog did not explain the client scope. Keep its result separate from the corrected extension. The installed and local case counts overlap.
