@@ -14,7 +14,11 @@ from pathlib import Path
 from urllib.parse import quote
 
 from acceptance_cases import APP_CASES, COVERAGE, FOLLOW_UP
-from acceptance_trials import current_installed_trials, installed_trials_section
+from acceptance_trials import (
+    catalogue_sources,
+    current_installed_trials,
+    installed_trials_section,
+)
 
 STEP_LABELS = {
     "setup": "Locked environment",
@@ -229,11 +233,13 @@ def write_report(root: Path, out: Path, steps: dict[str, tuple[str, str]], revis
     untested_apps = [case_id for case_id, _ in cases if case_id in APP_CASES and not trials.get(case_id)]
     recorded_apps = [case_id for case_id, _ in cases if case_id in APP_CASES and trials.get(case_id)]
     time = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    sources = catalogue_sources(root, revision)
     lines = [
         "# GuardTrellis acceptance report", "",
         f"**{'Local commands passed' if healthy else 'Acceptance run failed or was incomplete'}.** "
         f"{len(cases)} catalogue cases · {time} · {platform.system()} {platform.machine()}",
         "", f"Commit `{revision}`" + (" with working-tree changes." if dirty else "."), "",
+        *([f"Product `{sources[0]}` · Catalogue `{sources[1]}`", ""] if sources else []),
         "| Local checks passed | Failed | Incomplete | No local check |",
         "| ---: | ---: | ---: | ---: |",
         f"| {tally['Passed']} | {tally['Failed']} | {tally['Incomplete']} | {tally['No local check']} |",

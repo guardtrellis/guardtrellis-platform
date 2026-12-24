@@ -16,6 +16,26 @@ To test a committed local change before pushing, pass the repository path and re
 
 Open `../guardtrellis-pr148-checks/acceptance-reports/latest.md` or the dated report printed by the command even when it exits nonzero. **Local checks** reports the mapped checks for each case. **Commands** links the full suite logs and any additional failures. **Actual app** identifies journeys that still need evidence in the catalogue. [Report guide](spec/acceptance.md#run-after-each-change)
 
+Use the **Product** commit in the report when recording installed-app variants in `tests/acceptance/results.csv`. The **Catalogue** commit identifies the tests. The local overlay commit changes whenever the command runs. The report matches a product observation only when that commit is the single parent of a recognised overlay containing solely new catalogue files. It still rejects other tracked or untracked changes to the checkout and observations aged 30 days or more.
+
+## 23 December 2026 CLI evidence
+
+The [Cursor trial kit](../tools/cursor-trial/README.md) prepares separate read, Tab and ignored-file examples plus a local invocation counter for shell and MCP. The [signed-in desktop trial](../tests/acceptance/runs/2026-12-23-cursor-desktop.md) records B12, B13 and B14 separately. Tab delivery, general file protection, failed-tool handling and the B14 command scope remain open.
+
+The [capture and replay record](../tests/acceptance/runs/2026-12-23-pr148-cli.md) covers both Copilot CLI input formats, Claude Code and Codex. The [separate Cursor capture](../tests/acceptance/runs/2026-12-23-cursor-desktop.md#a01-clean-capture) has all seven event types with distinct Read, Shell and MCP results. On the separate [Stripe test change](https://github.com/guardtrellis/guardtrellis/pull/169), all 32 locally testable cases passed. The new capture rows carry no installed-app credit. See the dated revisions before comparing counts.
+
+## 22 December 2026 review
+
+The [follow-up results](../tests/acceptance/runs/2026-12-22-pr148-boundaries.md) cover 106 installed variants in 27 of 36 cases on the original product. One failed. The Copilot setup dialog did not explain the client scope. Keep its result separate from the corrected extension. The installed and local case counts overlap.
+
+For the next candidate, use the [local first-use worksheet](../tools/first-use/README.md) to time the complete journey on each clean OS. Preserve failed attempts as well as successful blocks. This exercise is separate from running the catalogue.
+
+The [editor upgrade results](../tests/acceptance/runs/2026-12-22-pr148-macos.md#editor-upgrades) distinguish a bundled client from a configured CLI. The [local withdrawal exercise](../tools/recovery/README.md) uses a data-only fixture to check existing installs, fresh installs and exact pins. Neither exercise publishes anything.
+
+The [package comparison](review-pr148-builds.md) checks the five CLI archives and the five VSIX packages. It records a difference on both Linux targets and the result of rebuilding from the matching archives.
+
+The [macOS record](../tests/acceptance/runs/2026-12-22-pr148-macos.md) covers product `864ac38`, both Git versions tested, clean package installs and the installed CLI and editor observations. The rerun had 31 passing local case checks, zero failures, one incomplete case and 30 without a local check. The [ledger](../tests/acceptance/results.csv) distinguishes exposure disclosures from protection. Review the remaining variants before making a host-wide claim.
+
 ## Historical run on 4 December 2026
 
 The remaining sections reproduce the original baseline using its pinned candidate and harness. [PR #148](https://github.com/guardtrellis/guardtrellis/pull/148) · [Historical acceptance runner](https://github.com/guardtrellis/guardtrellis-platform/tree/adafac11c6c7dd05df60bab42760ddd76fd45fab)

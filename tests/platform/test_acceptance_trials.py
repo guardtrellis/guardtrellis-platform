@@ -131,3 +131,48 @@ def test_unsubstantiated_installed_results_cannot_be_reported_as_passes(
     record(**invalid)
     with pytest.raises(ValueError):
         current_installed_trials(root, source, True)
+
+
+def catalogue_commit(root, source, subject=None):
+    catalogue = "f" * 40
+    overlay = root / "scripts" / "acceptance.py"
+    overlay.parent.mkdir(exist_ok=True)
+    overlay.write_text("# Independent runner\n")
+    git(root, "add", ".")
+    git(root, "commit", "--quiet", "-m", subject or f"Run catalogue {catalogue} against product {source}")
+    return git(root, "rev-parse", "HEAD")
+
+
+def test_overlay_reports_the_exact_product_even_when_the_runner_changes(trial_repo):
+    root, source, record = trial_repo
+    record()
+    revision = catalogue_commit(root, source)
+    assert current_installed_trials(root, revision, False)["B03"][0]["commit"] == source
+
+    # Even an edit to the runner invalidates that local run. New evidence alone is OK.
+    record(host_version="2.0")
+    assert len(current_installed_trials(root, revision, True)["B03"]) == 2
+    (root / "scripts" / "acceptance.py").write_text("# different\n")
+    assert current_installed_trials(root, revision, True) == {}
+
+
+@pytest.mark.parametrize("change", ["wrong-parent", "edit", "delete", "extra", "fake-prefix", "unmarked"])
+def test_overlay_cannot_hide_a_product_change(trial_repo, change):
+    root, source, record = trial_repo
+    record()
+    subject = None
+    if change == "wrong-parent":
+        subject = f"Run catalogue {'a' * 40} against product {'b' * 40}"
+    elif change == "edit":
+        (root / "product.txt").write_text("modified\n")
+    elif change == "delete":
+        (root / "product.txt").unlink()
+    elif change == "extra":
+        (root / "product.py").write_text("# new\n")
+    elif change == "fake-prefix":
+        (root / "scripts").mkdir()
+        (root / "scripts" / "acceptance.py.extra").write_text("# new\n")
+    else:
+        subject = "Ordinary commit"
+    revision = catalogue_commit(root, source, subject)
+    assert current_installed_trials(root, revision, False) == {}

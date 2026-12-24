@@ -1,0 +1,29 @@
+{
+  "captured_from": {
+    "method": "capture",
+    "host_version": "3.34.8",
+    "os": "darwin-arm64",
+    "captured_on": "2026-12-23",
+    "truncated": false
+  },
+  "host": "cursor",
+  "event": "beforeMCPExecution",
+  "payload": {
+    "conversation_id": "conversation_id-1",
+    "generation_id": "generation_id-1",
+    "model": "example",
+    "tool_use_id": "tool_use_id-1",
+    "mcp_server_name": "local-control",
+    "tool_name": "summary",
+    "tool_input": "{\"label\":\"clean\"}",
+    "command": "python3 -I /home/user/trial.py mcp",
+    "session_id": "session_id-1",
+    "hook_event_name": "beforeMCPExecution",
+    "cursor_version": "3.34.8",
+    "workspace_roots": [
+      "/home/user/my-project"
+    ],
+    "user_email": null,
+    "transcript_path": null
+  }
+}

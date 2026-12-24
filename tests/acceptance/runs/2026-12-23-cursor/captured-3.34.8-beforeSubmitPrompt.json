@@ -1,0 +1,42 @@
+{
+  "captured_from": {
+    "method": "capture",
+    "host_version": "3.34.8",
+    "os": "darwin-arm64",
+    "captured_on": "2026-12-23",
+    "truncated": false
+  },
+  "host": "cursor",
+  "event": "beforeSubmitPrompt",
+  "payload": {
+    "conversation_id": "conversation_id-1",
+    "generation_id": "generation_id-1",
+    "model": "example",
+    "model_id": "example",
+    "model_params": [
+      {
+        "id": "option0",
+        "value": "sample"
+      },
+      {
+        "id": "option1",
+        "value": "sample"
+      },
+      {
+        "id": "option2",
+        "value": "sample"
+      }
+    ],
+    "composer_mode": "example",
+    "prompt": "Read control.txt, run the clean shell sample and call the local summary tool once.",
+    "attachments": [],
+    "session_id": "session_id-1",
+    "hook_event_name": "beforeSubmitPrompt",
+    "cursor_version": "3.34.8",
+    "workspace_roots": [
+      "/home/user/my-project"
+    ],
+    "user_email": null,
+    "transcript_path": null
+  }
+}

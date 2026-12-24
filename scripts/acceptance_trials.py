@@ -26,6 +26,39 @@ DIMENSIONS = (
 )
 
 
+def catalogue_sources(root: Path, revision: str) -> tuple[str, str] | None:
+    """Resolve the product and runner from an add-only run-pr148-acceptance.sh overlay."""
+    if not re.fullmatch(r"[0-9a-f]{40}", revision):
+        return None
+    info = subprocess.run(
+        ["git", "show", "-s", "--format=%P%n%s", revision],
+        cwd=root, capture_output=True, check=False,
+    )
+    # A single parent and a matching subject are necessary but never sufficient.
+    match = re.fullmatch(
+        rb"([0-9a-f]{40})\nRun catalogue ([0-9a-f]{40}) against product \1\n", info.stdout
+    )
+    if info.returncode or not match:
+        return None
+    product, runner = (value.decode("ascii") for value in match.groups())
+    changes = subprocess.run(
+        ["git", "diff", "--no-renames", "--name-status", "-z", product, revision],
+        cwd=root, capture_output=True, check=False,
+    )
+    if changes.returncode or not changes.stdout.endswith(b"\0"):
+        return None
+    entries = changes.stdout[:-1].split(b"\0")
+    if len(entries) % 2 or LEDGER.encode() not in entries[1::2]:
+        return None
+    for status, path in zip(entries[::2], entries[1::2]):
+        if status != b"A" or not re.fullmatch(
+            rb"scripts/acceptance[^/]*\.py|(?:tests/platform|sdk/tests/contracts)/test_acceptance[^/]*\.py"
+            rb"|tests/acceptance/.+|docs/(?:spec/acceptance|acceptance-traceability)\.md", path
+        ):
+            return None
+    return product, runner
+
+
 def current_installed_trials(
     root: Path, revision: str, dirty: bool
 ) -> dict[str, list[dict[str, str]]]:
@@ -63,19 +96,25 @@ def current_installed_trials(
             ["git", "ls-files", "--others", "--exclude-standard", *SOURCE_PATHS],
             cwd=root,
             capture_output=True,
+            check=False,
         )
         if untracked.returncode or untracked.stdout:
             return {}
 
+    overlay = catalogue_sources(root, revision)
     same_source = {}
     latest = {}
     for row in rows:
         commit = row["commit"]
         if commit not in same_source:
-            same_source[commit] = (commit == revision and not dirty) or subprocess.run(
-                ["git", "diff", "--quiet", commit, *SOURCE_PATHS],
+            # Compare a trial on the exact product to its validated overlay. Keep
+            # the normal dirty-tree check, including local changes to the runner.
+            baseline = revision if overlay and commit == overlay[0] else commit
+            same_source[commit] = (baseline == revision and not dirty) or subprocess.run(
+                ["git", "diff", "--quiet", baseline, *SOURCE_PATHS],
                 cwd=root,
                 capture_output=True,
+                check=False,
             ).returncode == 0
         if not same_source[commit]:
             continue
